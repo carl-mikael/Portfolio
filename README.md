@@ -13,14 +13,6 @@ assets/img/                images
 cv.pdf                     CV linked from every page
 ```
 
-## Images
-
-The two UPBEAT images (`upbeat-poster.jpg`, `upbeat-smart-bench.png`) are stored on Lovable's image server, not in the Lovable repo. Run this once from the repository root to download them:
-
-```
-sh fetch-images.sh
-```
-
 ## Publishing on GitHub Pages
 
 1. Push to GitHub.
