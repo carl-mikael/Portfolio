@@ -26,8 +26,8 @@
       <nav class="nav" aria-label="Main">
         <a href="#projects">Projects</a>
         <a href="#about" class="hide-sm">About</a>
-        <a href="cv.pdf">CV</a>
-        <a href="mailto:calle.bergbom@gmail.com" class="hide-sm">Contact</a>
+        <a href="cv.pdf" target="_blank" rel="noopener">CV</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -40,8 +40,8 @@
       <p class="status">Looking for an LIA internship</p>
       <div class="hero-links">
         <a class="btn btn-primary" href="#projects">View projects</a>
-        <a class="btn btn-ghost" href="cv.pdf">Download CV</a>
-        <a class="btn btn-ghost" href="mailto:calle.bergbom@gmail.com">Email me</a>
+        <a class="btn btn-ghost" href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
+        <a class="btn btn-ghost" href="#contact">Email me</a>
       </div>
     </section>
 
@@ -105,20 +105,11 @@
       </div>
     </section>
 
-    <section class="section wrap" id="also" aria-labelledby="also-title">
-      <div class="section-head">
-        <h2 id="also-title">Also</h2>
-        <p>Earlier projects</p>
-      </div>
-      <ul class="facts">
-        <li><span>Yumeko</span><span><a href="projects/yumeko/">2.5D puzzle platformer for the Xbox Adaptive Controller</a> · Unity, C# · 3 weeks</span></li>
-      </ul>
-    </section>
 
     <section class="section wrap" id="about" aria-labelledby="about-title">
       <div class="section-head">
         <h2 id="about-title">About</h2>
-        <p>Linköping / Stockholm</p>
+        <p>Stockholm</p>
       </div>
       <div class="about">
         <div>
@@ -134,17 +125,42 @@
         </ul>
       </div>
     </section>
+    <section class="section wrap" id="contact" aria-labelledby="contact-title">
+      <div class="section-head">
+        <h2 id="contact-title">Contact</h2>
+        <p>Stockholm, Sweden</p>
+      </div>
+      <div class="contact">
+        <a class="email" href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a>
+        <button type="button" class="btn btn-primary" data-copy="calle.bergbom@gmail.com">Copy email</button>
+      </div>
+      <p class="contact-links">
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub</a>
+        <a href="cv.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </p>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
       <p>Carl-Mikael Bergbom · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
       <nav aria-label="Links">
-        <a href="https://github.com/carl-mikael">GitHub</a>
-        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a>
-        <a href="cv.pdf">CV</a>
+        <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="cv.pdf" target="_blank" rel="noopener">CV</a>
       </nav>
     </div>
   </footer>
+  <script>
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var text = btn.getAttribute("data-copy");
+        var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy email"; }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy the email address:", text); });
+        else window.prompt("Copy the email address:", text);
+      });
+    });
+  </script>
 </body>
 </html>
