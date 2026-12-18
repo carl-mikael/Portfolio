@@ -3,13 +3,13 @@
 //
 // The file is the recorded loop from assets/audio/CREDITS.md, prepared offline: trimmed, tail
 // equal-power crossfaded into the head so it loops without a seam, filtered soft, and normalised
-// to -21 dBFS RMS. Played at volume 0.55 that is about -26 dBFS: quiet, but clearly audible.
+// to -21 dBFS RMS. Played at volume 0.22 that is about -34 dBFS: quiet background.
 // Ogg Opus first (it loops without encoder gaps), MP3 for browsers without Opus.
 //
 // Projects open as overlays in the same document, so the sound keeps playing while one is open.
 (function () {
   var base = (document.currentScript && document.currentScript.src || location.href).replace(/js\/rain-audio\.js.*$/, "audio/");
-  var VOLUME = 0.55;
+  var VOLUME = 0.22;
   var audio = document.createElement("audio");
   audio.loop = true;
   audio.preload = "none";

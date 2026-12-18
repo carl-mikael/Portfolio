@@ -580,3 +580,8 @@ body.project .next a span, .project-overlay .next a span { color: #8ec5c0; }
 body.project .next a:hover span, .project-overlay .next a:hover span { color: #e8d48a; }
 /* rain sound playing: make the state obvious */
 [data-rain-toggle][aria-pressed="true"] { background: #f0885f; border-color: #f0885f; color: #19191d; }
+
+/* keycaps on the counter: clickable, and they travel down when pressed */
+.scene-art .kc { pointer-events: all; cursor: pointer; transition: transform 0.05s; }
+.scene-art .kc.down { transform: translateY(2.5px); }
+.scene-art .kc.down .tf { filter: brightness(0.9); }

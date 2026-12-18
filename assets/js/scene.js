@@ -34,79 +34,62 @@
   // ================= outside: Japanese garden =================
   // ---- narrow side street seen side-on: a facade parallel to the window, the street running
   // left to right in front of it, the bike parked along the kerb. Low colour, wet greys. ----
-  var KERB = 424; // stage y where the pavement meets the road; the road runs to the bottom of the glass
+  var KERB = 500; // stage y where the pavement meets the road; the road runs to the bottom of the glass
   function rect(x, y, w, h, fill, extra) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="' + fill + '"' + (extra || "") + "/>"; }
-  function windowRow(seed, x0, x1, y, h, w, gap, lit) {
-    var r = rnd(seed), out = "";
-    for (var x = x0; x + w <= x1; x += w + gap) {
-      var on = r() < lit;
-      out += rect(x - 4, y - 4, w + 8, h + 8, "#474b50") +                        // frame recess
-             rect(x, y, w, h, on ? "#a39985" : "#24272b", on ? ' opacity="0.9"' : "") +
-             rect(x + w / 2 - 1, y, 2, h, "#3a3e43") +                           // mullion
-             rect(x - 8, y + h + 4, w + 16, 5, "#7a7f84");                        // sill
-      if (!on && r() < 0.4) out += rect(x, y, w, h * (0.25 + r() * 0.4), "#4e5358");       // blind
-      if (on && r() < 0.5) out += rect(x + 4, y + h * 0.5, w - 8, h * 0.5, "#6f6857", ' opacity="0.7"'); // curtain
-    }
-    return out;
+  function shutter(x, y, w, h) { // rolled-down garage shutter
+    var out = rect(x - 12, y - 26, w + 24, 26, "#34383c") + rect(x, y, w, h, "#7b8085"), l = "";
+    for (var yy = y + 9; yy < y + h; yy += 9) l += "M" + x + " " + yy + " h" + w;
+    return out + '<path d="' + l + '" stroke="#5c6166" stroke-width="2"/>' + rect(x, y + h - 10, w, 10, "#585d62") +
+           rect(x - 12, y, 12, h, "#3f4348") + rect(x + w, y, 12, h, "#3f4348");
   }
-  function shutter(x, y, w, h) { // rolled-down shop shutter
-    var out = rect(x - 10, y - 18, w + 20, 18, "#3c4045") + rect(x, y, w, h, "#81868b"), l = "";
-    for (var yy = y + 6; yy < y + h; yy += 6) l += "M" + x + " " + yy + " h" + w;
-    return out + '<path d="' + l + '" stroke="#5f6469" stroke-width="1.5"/>' + rect(x, y + h - 6, w, 6, "#5d6267");
+  function steelDoor(x, y, w, h) {
+    return rect(x - 8, y - 8, w + 16, h + 8, "#3a3e43") + rect(x, y, w, h, "#555a5f") +
+           rect(x + 10, y + 12, w - 20, h * 0.4, "#4d5257") + rect(x + 10, y + h * 0.5, w - 20, h * 0.42, "#4d5257") +
+           rect(x + w - 22, y + h * 0.48, 10, 26, "#2b2e32") +
+           // caged bulb above the door, the only warm light out there
+           '<circle cx="' + (x + w / 2) + '" cy="' + (y - 34) + '" r="90" fill="url(#lanternglow)" opacity="0.45"/>' +
+           rect(x + w / 2 - 12, y - 48, 24, 26, "#2b2e32") + '<circle cx="' + (x + w / 2) + '" cy="' + (y - 32) + '" r="7" fill="#f1dcae"/>';
   }
-  function door(x, y) {
-    return rect(x - 34, y - 26, 128, 12, "#2f3236") +                                  // small awning
-           rect(x, y, 60, KERB - 10 - y, "#2b2e32") + rect(x + 8, y + 10, 44, 46, "#9d937e", ' opacity="0.7"') +
-           rect(x - 6, KERB - 10, 72, 10, "#6c7176");
+  function acUnit(x, y, sc) {
+    var w = 92 * sc, h = 66 * sc, l = "";
+    for (var i = 0; i < 6; i++) l += "M" + f(x + 10 * sc) + " " + f(y + (10 + i * 8.5) * sc) + " h" + f(w - 20 * sc);
+    return rect(x + 6, y + h, w - 12, 8, "#000", ' opacity="0.25"') + rect(x, y, w, h, "#83888d") + '<path d="' + l + '" stroke="#5f6469" stroke-width="2.4"/>' +
+           rect(x - 6, y + h, w + 12, 5, "#53585d");
   }
-  function acUnit(x, y) {
-    var l = "";
-    for (var i = 0; i < 5; i++) l += "M" + (x + 8) + " " + (y + 8 + i * 7) + " h44";
-    return rect(x, y, 60, 44, "#868b90") + '<path d="' + l + '" stroke="#62676c" stroke-width="2"/>' + rect(x - 4, y + 44, 68, 4, "#5c6166");
+  function pipe(x0, y0, x1, y1, w) {
+    return '<path d="M' + x0 + " " + y0 + " L" + x1 + " " + y1 + '" stroke="#2f3236" stroke-width="' + w + '" stroke-linecap="butt"/>' +
+           '<path d="M' + x0 + " " + y0 + " L" + x1 + " " + y1 + '" stroke="#6a6f74" stroke-width="' + f(w * 0.25) + '" transform="translate(' + (x0 === x1 ? -w * 0.2 : 0) + " " + (y0 === y1 ? -w * 0.2 : 0) + ')"/>';
   }
   function alley() {
     var r = rnd(5), out = "";
-    // two buildings side by side, slightly different concrete, a drainpipe at the seam
-    out += rect(160, -300, 600, 730, "url(#facadeA)") + rect(760, -300, 680, 730, "url(#facadeB)");
-    var joints = ""; // panel joints
-    for (var y = -260; y < 400; y += 132) joints += "M160 " + y + " H1440";
-    for (var x = 220; x < 1440; x += 170) joints += "M" + x + " -300 V400";
-    out += '<path d="' + joints + '" stroke="#000" stroke-opacity="0.09" stroke-width="1.2"/>';
-    // stains running down under the sills
-    for (var i = 0; i < 26; i++) { var sx = 170 + r() * 1260, sy = -280 + r() * 560; out += rect(sx, sy, 10 + r() * 22, 40 + r() * 120, "#2a2d31", ' opacity="' + f(0.05 + r() * 0.06) + '"'); }
-    // floors
-    [[-250, 56], [-120, 56], [10, 56], [140, 56]].forEach(function (row, j) {
-      out += windowRow(20 + j, 200, 740, row[0], row[1], 58, 46, 0.18) + windowRow(30 + j, 800, 1430, row[0] + 6, row[1] - 4, 70, 52, 0.18);
-      out += rect(160, row[0] + row[1] + 18, 1280, 5, "#6b7075", ' opacity="0.6"'); // floor ledge
-    });
-    out += rect(752, -300, 14, 720, "#3b3f44") + rect(749, 240, 20, 8, "#3b3f44") + rect(749, 60, 20, 8, "#3b3f44");
-    // street level: shops shuttered for the night, a lit back door, meters, a vending machine
-    out += rect(160, 250, 1280, 12, "#2f3236");
-    out += shutter(220, 272, 300, KERB - 282) + shutter(880, 272, 320, KERB - 282);
-    out += door(1268, 290);
-    out += rect(560, 296, 120, 118, "#4b4f54") + rect(568, 304, 104, 70, "#7d8a8c", ' opacity="0.75"') + rect(580, 384, 80, 14, "#2b2e32"); // vending machine, muted
-    out += acUnit(1330, 120) + acUnit(820, -16) + acUnit(380, 120);
-    out += rect(820, 300, 26, 36, "#9a9ea2") + rect(852, 300, 26, 36, "#9a9ea2"); // electricity meters
-    // cables strung along the facade
-    out += '<g stroke="#1e2124" stroke-width="1.6" fill="none"><path d="M160 228 Q460 262 760 236 T1440 230"/><path d="M160 236 Q500 278 820 246 T1440 244"/><path d="M160 -60 Q600 -20 1000 -50 T1440 -40"/></g>';
-    // pavement and kerb
-    out += rect(160, 414, 1280, 10, "#7a7f84") + rect(160, KERB, 1280, 8, "#5a5f64");
-    // road: wet asphalt with blurred reflections of lit windows and the door
-    out += rect(160, KERB + 8, 1280, 605 - KERB - 8, "url(#asphalt)");
-    out += '<g filter="url(#blur6)" opacity="0.45">' + rect(1276, 440, 44, 150, "#a39985") + rect(568, 440, 104, 90, "#7d8a8c") + rect(880, 440, 320, 30, "#81868b", ' opacity="0.4"') + "</g>";
-    [[330, 470, 120], [700, 520, 90], [1250, 500, 140], [960, 560, 110]].forEach(function (pd) {
-      out += '<ellipse cx="' + pd[0] + '" cy="' + pd[1] + '" rx="' + pd[2] + '" ry="' + f(pd[2] * 0.08) + '" fill="#9aa0a6" opacity="0.28"/>';
-    });
-    out += '<path d="M160 520 H1440" stroke="#8f9499" stroke-width="3" stroke-dasharray="40 30" opacity="0.25"/>';
-    return out;
-  }
-  function glassDrops() {
-    var r = rnd(42), out = "";
-    for (var i = 0; i < 90; i++) {
-      var s = 1.2 + r() * 3.4;
-      out += '<ellipse cx="' + f(WIN.x + r() * WIN.w) + '" cy="' + f(-240 + r() * 830) + '" rx="' + f(s) + '" ry="' + f(s * 1.25) + '"/>';
+    // the building across the alley is close: one blank wall of big concrete blocks
+    out += rect(160, -300, 1280, KERB - 10 + 300, "url(#facadeA)");
+    var joints = "", row = 0;
+    for (var y = -300; y < KERB - 10; y += 62, row++) {
+      joints += "M160 " + y + " H1440";
+      for (var x = 160 + (row % 2) * 70; x < 1440; x += 140) joints += "M" + x + " " + y + " V" + Math.min(y + 62, KERB - 10);
     }
-    return '<g fill="#e3ecf2" opacity="0.26">' + out + "</g>";
+    out += '<path d="' + joints + '" stroke="#2c2f33" stroke-opacity="0.5" stroke-width="2"/>';
+    // weathering: streaks under ledges, damp patches near the ground
+    for (var i = 0; i < 30; i++) { var sx = 170 + r() * 1260, sy = -290 + r() * 600; out += rect(sx, sy, 8 + r() * 26, 60 + r() * 160, "#22252a", ' opacity="' + f(0.05 + r() * 0.07) + '"'); }
+    out += rect(160, KERB - 90, 1280, 80, "url(#damp)");
+    // services on the wall
+    out += pipe(160, -70, 1440, -70, 16) + pipe(300, -70, 300, KERB - 10, 18) + pipe(1236, -300, 1236, KERB - 10, 14) + pipe(830, -70, 830, 120, 12);
+    out += acUnit(380, 60, 1.25) + acUnit(940, -20, 1.1) + acUnit(1300, 120, 1.05);
+    out += rect(590, 150, 60, 80, "#8d9196") + rect(658, 150, 60, 80, "#8d9196") + rect(590, 238, 128, 8, "#5c6166"); // meter boxes
+    out += '<g stroke="#1c1f22" stroke-width="2" fill="none"><path d="M160 40 Q520 96 830 60 T1440 64"/><path d="M160 52 Q560 120 900 78 T1440 90"/></g>';
+    // street level: garage shutter, steel door, a dumpster and bins
+    out += shutter(860, 250, 330, KERB - 10 - 250);
+    out += steelDoor(1280, 290, 92, KERB - 10 - 290);
+    out += rect(180, 380, 250, 110, "#3d5048") + rect(170, 370, 270, 16, "#2f3e38") + rect(200, 400, 210, 6, "#33443d"); // dumpster
+    out += rect(1390, 410, 46, 80, "#4a4f54") + rect(1386, 404, 54, 10, "#3a3e43");                                     // bin
+    // pavement, kerb, a narrow strip of wet road
+    out += rect(160, KERB - 10, 1280, 10, "#7a7f84") + rect(160, KERB, 1280, 8, "#585d62");
+    out += rect(160, KERB + 8, 1280, 605 - KERB - 8, "url(#asphalt)");
+    [[350, 540, 110], [700, 575, 80], [1300, 560, 120]].forEach(function (pd) {
+      out += '<ellipse cx="' + pd[0] + '" cy="' + pd[1] + '" rx="' + pd[2] + '" ry="' + f(pd[2] * 0.07) + '" fill="#8e949a" opacity="0.25"/>';
+    });
+    return out;
   }
 
   // ================= motorcycle =================
@@ -125,7 +108,7 @@
         '<circle cx="' + cx + '" cy="' + cy + '" r="84" fill="none" stroke="#262629" stroke-width="3" stroke-dasharray="7 5"/>' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="62" fill="none" stroke="#1d1d20" stroke-width="5"/>' +
         '<path d="' + sp + '" stroke="#a7acb2" stroke-width="1.3" opacity="0.9"/>' +
-        (front ? '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="none" stroke="#9ba1a8" stroke-width="7"/><path d="M' + (cx + 18) + " " + (cy - 34) + ' l20 6 l-4 22 l-18 -6 z" fill="#2b2e33"/>'
+        (front ? '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="none" stroke="#9ba1a8" stroke-width="7"/>'
                : '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#3a3d42"/><circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#8d939a"/>') +
         '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#c9ced4"/>';
     }
@@ -142,7 +125,7 @@
       '<path d="M440 192 l16 -4 M444 204 l16 -4 M448 216 l16 -4 M452 228 l16 -4 M456 240 l16 -4 M460 252 l16 -4" stroke="#0e0e10" stroke-width="5" stroke-linecap="round"/>' +
       '<circle cx="442" cy="176" r="5" fill="#c4c9cf"/><circle cx="472" cy="268" r="5" fill="#c4c9cf"/>' +
       // frame
-      '<path d="M196 130 L470 176 M198 160 L236 300 L330 304 L412 238 L470 176 M330 304 L332 286" stroke="#141416" stroke-width="8" fill="none" stroke-linejoin="round"/>' +
+      '<path d="M188 120 L470 176 M174 150 L236 300 L330 304 L412 238 L470 176 M330 304 L332 286" stroke="#141416" stroke-width="8" fill="none" stroke-linejoin="round"/>' +
       // black side box under the seat
       '<path d="M336 196 C340 186 400 184 410 196 C418 214 410 236 396 238 L350 238 C336 234 330 214 336 196 Z" fill="#0f0f11"/>' +
       '<path d="M348 196 C368 190 392 190 404 198" stroke="#6b6f76" stroke-width="3" fill="none" opacity="0.7"/>' +
@@ -176,6 +159,9 @@
       '<path d="M150 206 L172 156" stroke="#121214" stroke-width="15"/>' +
       '<path d="M151 198 l14 6 M155 188 l14 6 M159 178 l14 6 M163 168 l14 6" stroke="#3a3d42" stroke-width="2.5"/>' +
       '<path d="M172 156 L190 118" stroke="#a9afb6" stroke-width="10"/>' +
+      // steering head: the frame's top and down tubes meet here, the fork turns inside it
+      '<path d="M190 108 L170 156" stroke="#141416" stroke-width="15" stroke-linecap="round"/>' +
+      '<path d="M186 110 L168 152" stroke="#3a3d42" stroke-width="3"/>' +
       '<rect x="180" y="106" width="34" height="12" rx="4" fill="#1b1b1e"/>' +
       '<path d="M200 110 L238 104" stroke="#1b1b1e" stroke-width="6" stroke-linecap="round"/>' +
       '<path d="M222 106 L244 102" stroke="#6b3a2a" stroke-width="10" stroke-linecap="round"/>' +
@@ -192,7 +178,8 @@
   '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c120c"/><stop offset="1" stop-color="#3a2519"/></linearGradient>' +
   '<linearGradient id="overcast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ea3a8"/><stop offset="1" stop-color="#7d8288"/></linearGradient>' +
   '<linearGradient id="mistband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bec2" stop-opacity="0"/><stop offset="0.55" stop-color="#c3c7cb" stop-opacity="0.55"/><stop offset="0.72" stop-color="#b9bec2" stop-opacity="0"/></linearGradient>' +
-  '<linearGradient id="facadeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f64"/><stop offset="1" stop-color="#4a4e53"/></linearGradient>' +
+  '<linearGradient id="facadeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#565b60"/><stop offset="1" stop-color="#43474c"/></linearGradient>' +
+  '<linearGradient id="damp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2125" stop-opacity="0"/><stop offset="1" stop-color="#1e2125" stop-opacity="0.35"/></linearGradient>' +
   '<linearGradient id="facadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64696e"/><stop offset="1" stop-color="#51565b"/></linearGradient>' +
   '<linearGradient id="asphalt" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2e3135"/><stop offset="1" stop-color="#5d6267"/></linearGradient>' +
   '<linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a2c"/><stop offset="1" stop-color="#1e3a26"/></linearGradient>' +
@@ -220,10 +207,6 @@
   alley() +
   '<ellipse cx="1100" cy="592" rx="200" ry="11" fill="#2c2b28" opacity="0.45"/>' +
   bike() +
-  // haze and condensation
-  '<rect x="160" y="-300" width="1280" height="905" fill="#cfdad6" opacity="0.06"/>' +
-  '<rect x="160" y="560" width="1280" height="45" fill="#e6ecee" opacity="0.08"/>' +
-  glassDrops() +
 '</g>' +
 '</svg>';
 
@@ -252,6 +235,23 @@
       [["Shift", 2.25, M], ["Zつ", 1, A], ["Xさ", 1, A], ["Cそ", 1, A], ["Vひ", 1, A], ["Bこ", 1, A], ["Nみ", 1, A], ["Mも", 1, A], [",ね", 1, A], [".る", 1, A], ["/め", 1, A], ["Shift", 1.75, M], ["↑", 1, A], ["End", 1, M]],
       [["Ctrl", 1.25, M], ["Win", 1.25, M], ["Alt", 1.25, M], ["", 6.25, S], ["Alt", 1, M], ["Fn", 1, M], [null, 1], ["←", 1, A], ["↓", 1, A], ["→", 1, A]]
     ];
+    // physical key code for each drawn cap, and the key value a click on it should send
+    var KEYS = { KeyW: "w", KeyS: "s", KeyJ: "j", KeyK: "k", KeyH: "h", KeyL: "l", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown",
+                 ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", Enter: "Enter", Escape: "Escape" };
+    var NAMED = { Esc: "Escape", Tab: "Tab", Caps: "CapsLock", Ctrl: "ControlLeft", Win: "MetaLeft", Fn: "Fn", Home: "Home", PgUp: "PageUp",
+                  PgDn: "PageDown", End: "End", "\u21b5": "Enter", "\u2191": "ArrowUp", "\u2193": "ArrowDown", "\u2192": "ArrowRight",
+                  "-": "Minus", "=": "Equal", "[": "BracketLeft", "]": "BracketRight", ";": "Semicolon", "'": "Quote", ",": "Comma", ".": "Period", "/": "Slash", "\\": "Backslash" };
+    var seen = {};
+    function keyCode(lab, ri) {
+      var c = lab.charAt(0);
+      if (lab === "") return "Space";
+      if (lab === "\u2190") return ri === 0 ? "Backspace" : "ArrowLeft";
+      if (lab === "Shift" || lab === "Alt") { var side = seen[lab] ? "Right" : "Left"; seen[lab] = 1; return lab + side; }
+      if (NAMED[lab]) return NAMED[lab];
+      if (/[A-Z]/.test(c) && (lab.length === 1 || lab.charCodeAt(1) > 0x3000)) return "Key" + c;
+      if (/[0-9]/.test(c)) return "Digit" + c;
+      return NAMED[c] || c;
+    }
     // per colour: top face, front skirt, side skirts (the sides catch less light)
     var col = { m: ["#c6c5c0", "#a3a29d", "#8f8e8a"], a: ["#f2f1ed", "#d2d0ca", "#bcbab4"], r: ["#ef3d63", "#bd284b", "#a32041"], s: ["#f4f3ef", "#d4d2cc", "#bebcb6"] };
     function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -269,10 +269,12 @@
         if (k[0] !== null) {
           // a cap is a frustum: footprint on the plate, smaller top face lifted 4 units
           var cc = col[k[2]], b = quad(u + 0.03, v0, u + w - 0.03, v1), t = quad(u + 0.16, v0 + 0.012, u + w - 0.16, v1 - 0.07, -4);
+          var code = keyCode(k[0], ri), kk = KEYS[code] || "";
           out += poly([b[0], b[1], b[2], b[3]], "#0c0c0e", ' opacity="0.55" transform="translate(0 1.5)"') + // contact shadow
+                 '<g class="kc" data-code="' + code + '" data-key="' + esc(kk) + '">' +
                  poly([b[0], t[0], t[3], b[3]], cc[2]) + poly([b[1], t[1], t[2], b[2]], cc[2]) +           // side skirts
                  poly([t[3], t[2], b[2], b[3]], cc[1]) +                                                   // front skirt
-                 poly(t, cc[0]) + poly(t, "url(#dish)");                                                     // dished top
+                 poly(t, cc[0], ' class="tf"') + poly(t, "url(#dish)") + "</g>";                            // dished top
         }
         u += w;
       });
@@ -508,7 +510,7 @@ chain() +
     for (var i = 0; i < N; i++) {
       var o = i * 4, x = drops[o], y = drops[o + 1], v = drops[o + 2], len = drops[o + 3];
       var k = dt * calm(); y += v * k; x += v * k * WIND;
-      var ground = 718 + (v - 650) / 850 * 182; // land on the pavement and road only, never on the facade
+      var ground = 795 + (v - 650) / 850 * 105; // land on the pavement and road only, never on the wall
       if (y > ground) {
         // the bike covers canvas x 640..1150, y 660..896: a drop landing there is behind it
         if (!(x > 640 && x < 1150 && ground > 660 && ground < 896)) {
@@ -618,6 +620,25 @@ chain() +
     motionOff = !motionOff;
     try { localStorage.setItem("cafe-motion", motionOff ? "off" : "on"); } catch (err) {}
     update();
+  });
+
+  // ================= keyboard on the counter =================
+  // Caps go down while the matching physical key is held, and clicking a cap presses it: the
+  // click is sent to the page as that key, so the menu reacts as if it were typed.
+  var caps = {};
+  [].forEach.call(host.querySelectorAll(".kc"), function (g) { (caps[g.getAttribute("data-code")] = caps[g.getAttribute("data-code")] || []).push(g); });
+  function press(code, down) { (caps[code] || []).forEach(function (g) { g.classList.toggle("down", down); }); }
+  document.addEventListener("keydown", function (e) { press(e.code, true); }, true);
+  document.addEventListener("keyup", function (e) { press(e.code, false); }, true);
+  window.addEventListener("blur", function () { Object.keys(caps).forEach(function (c) { press(c, false); }); });
+  host.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest && e.target.closest(".kc");
+    if (!g) return;
+    e.preventDefault();
+    var code = g.getAttribute("data-code"), key = g.getAttribute("data-key");
+    press(code, true);
+    setTimeout(function () { press(code, false); }, 140);
+    if (key) document.dispatchEvent(new KeyboardEvent("keydown", { key: key, code: code, bubbles: true }));
   });
 
   // ================= API for the project overlay =================
