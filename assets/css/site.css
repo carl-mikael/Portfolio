@@ -297,12 +297,22 @@ button.btn { font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; 
 
 .next {
   display: flex; justify-content: space-between; gap: 16px;
-  border-top: 1px solid var(--ink); margin-top: 64px; padding-top: 18px;
+  border-top: 1px solid var(--line); margin-top: 64px; padding-top: 28px;
 }
-.next a { text-decoration: none; font-weight: 550; }
-.next a span { display: block; font: 12px/1.4 var(--mono); color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em; }
-.next a:hover { color: var(--accent-ink); }
-.next .right { text-align: right; margin-left: auto; }
+.next a {
+  display: flex; flex-direction: column; gap: 4px; min-width: 220px;
+  padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); text-decoration: none; font-weight: 600; font-size: 18px;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.next a span { font: 12px/1.4 var(--mono); color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em; }
+.next a:not(.right) span::before { content: "\2190  "; }
+.next .right span::after { content: "  \2192"; }
+.next a:hover { border-color: var(--ink); box-shadow: 0 6px 18px rgba(23, 23, 26, 0.08); }
+.next a:not(.right):hover { transform: translateX(-2px); }
+.next .right:hover { transform: translateX(2px); }
+.next .right { text-align: right; margin-left: auto; align-items: flex-end; }
+@media (max-width: 560px) { .next { flex-direction: column; } .next a { min-width: 0; } }
 
 /* Lightbox */
 .lightbox {
