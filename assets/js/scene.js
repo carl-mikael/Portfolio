@@ -60,32 +60,72 @@
     });
     return out;
   }
-  // Bouldering gym behind the garage door: plywood walls at two angles, coloured holds and
-  // volumes, blue crash pads, warm strip lights. Drawn in garage-local coordinates.
+  // Bouldering gym behind the garage door, in garage-local coordinates (330 x 230):
+  // a vertical wall, a 30-degree overhang and a slab, with a T-nut bolt grid; holds sit on the grid
+  // (never overlapping), colour-coded with start tape; blue crash pads, a sign, a climber.
   function gym() {
-    var W = GARAGE.w, H = GARAGE.h, r = rnd(321), out = "";
+    var W = GARAGE.w, H = GARAGE.h, FLOOR = H * 0.8, r = rnd(321), out = "";
+    var A = W * 0.42, B = W * 0.78; // panel splits
     out += '<rect width="' + W + '" height="' + H + '" fill="#2a211a"/>';
-    out += '<polygon points="0,0 ' + W * 0.55 + ',0 ' + W * 0.48 + ',' + H * 0.78 + ' 0,' + H * 0.78 + '" fill="#d8bf98"/>';          // vertical panel
-    out += '<polygon points="' + W * 0.55 + ',0 ' + W + ',0 ' + W + ',' + H * 0.78 + ' ' + W * 0.48 + ',' + H * 0.78 + '" fill="#c3a67d"/>'; // overhang, in shade
-    out += '<path d="M' + W * 0.55 + ' 0 L' + W * 0.48 + ' ' + H * 0.78 + '" stroke="#9c815d" stroke-width="3"/>';
-    var g = "";
-    for (var x = 40; x < W; x += 40) g += "M" + x + " 0 V" + H * 0.78;
-    for (var y = 40; y < H * 0.78; y += 40) g += "M0 " + y + " H" + W;
-    out += '<path d="' + g + '" stroke="#000" stroke-opacity="0.08"/>';
-    var cols = ["#e4572e", "#f3c13a", "#3fa7a3", "#7d5ba6", "#2e8b57", "#e886b0", "#f08a24", "#2f6fb0"];
-    out += '<polygon points="' + W * 0.7 + ',' + H * 0.2 + ' ' + W * 0.84 + ',' + H * 0.12 + ' ' + W * 0.8 + ',' + H * 0.34 + '" fill="#2f6fb0"/>' +       // volumes
-           '<polygon points="' + W * 0.2 + ',' + H * 0.38 + ' ' + W * 0.32 + ',' + H * 0.3 + ' ' + W * 0.3 + ',' + H * 0.5 + '" fill="#f3c13a"/>';
-    for (var i = 0; i < 46; i++) {
-      var hx = 10 + r() * (W - 20), hy = 8 + r() * (H * 0.72), s = 3 + r() * 5, c = cols[(r() * cols.length) | 0];
-      out += '<ellipse cx="' + f(hx) + '" cy="' + f(hy) + '" rx="' + f(s * 1.2) + '" ry="' + f(s) + '" fill="' + c + '" transform="rotate(' + f(r() * 180) + " " + f(hx) + " " + f(hy) + ')"/>';
+    out += '<polygon points="0,0 ' + A + ',0 ' + A + ',' + FLOOR + ' 0,' + FLOOR + '" fill="#dcc39c"/>';                 // vertical
+    out += '<polygon points="' + A + ',0 ' + B + ',0 ' + (B - 22) + ',' + FLOOR + ' ' + A + ',' + FLOOR + '" fill="#b99a70"/>'; // overhang (in shade)
+    out += '<polygon points="' + B + ',0 ' + W + ',0 ' + W + ',' + FLOOR + ' ' + (B - 22) + ',' + FLOOR + '" fill="#e3cda9"/>'; // slab (catches light)
+    out += '<path d="M' + A + ' 0 V' + FLOOR + ' M' + B + ' 0 L' + (B - 22) + " " + FLOOR + '" stroke="#8a7050" stroke-width="3"/>';
+    // plywood sheet seams and the T-nut grid
+    var seams = "", nuts = "";
+    for (var y = 0; y < FLOOR; y += 60) seams += "M0 " + y + " H" + W;
+    for (var x = 60; x < W; x += 60) seams += "M" + x + " 0 V" + FLOOR;
+    out += '<path d="' + seams + '" stroke="#7d6446" stroke-opacity="0.35" stroke-width="1.2"/>';
+    for (var gy = 10; gy < FLOOR - 4; gy += 15) for (var gx = 8; gx < W; gx += 15) nuts += '<circle cx="' + gx + '" cy="' + gy + '" r="0.9"/>';
+    out += '<g fill="#5a4630" opacity="0.55">' + nuts + "</g>";
+    // volumes
+    out += '<polygon points="' + (A + 30) + ',40 ' + (A + 70) + ',22 ' + (A + 62) + ',72" fill="#2f6fb0"/><polygon points="' + (A + 30) + ',40 ' + (A + 62) + ',72 ' + (A + 40) + ',70" fill="#245a91"/>';
+    out += '<polygon points="30,96 62,80 58,124" fill="#f3c13a"/><polygon points="30,96 58,124 36,120" fill="#d6a520"/>';
+    // holds: one per free grid cell, four routes by colour
+    var routes = [["#e4572e", "#a83a1c"], ["#3fa7a3", "#2a7a77"], ["#7d5ba6", "#583d7d"], ["#2e8b57", "#1f6340"]];
+    var cell = 30, used = {}, holds = "", tape = "";
+    function hold(cx, cy, type, c) {
+      var col = c[0], dark = c[1], o = '<ellipse cx="' + f(cx + 1.5) + '" cy="' + f(cy + 3) + '" rx="8" ry="4" fill="#000" opacity="0.18"/>';
+      if (type === 0) o += '<path d="M' + f(cx - 8) + " " + f(cy + 2) + " C" + f(cx - 8) + " " + f(cy - 7) + " " + f(cx + 8) + " " + f(cy - 7) + " " + f(cx + 8) + " " + f(cy + 2) + " Q" + f(cx) + " " + f(cy - 2) + " " + f(cx - 8) + " " + f(cy + 2) + 'Z" fill="' + col + '"/><path d="M' + f(cx - 6) + " " + f(cy + 1) + " Q" + f(cx) + " " + f(cy - 3) + " " + f(cx + 6) + " " + f(cy + 1) + '" stroke="' + dark + '" stroke-width="2" fill="none"/>';           // jug
+      else if (type === 1) o += '<rect x="' + f(cx - 9) + '" y="' + f(cy - 2.5) + '" width="18" height="5" rx="2.5" fill="' + col + '"/><rect x="' + f(cx - 9) + '" y="' + f(cy + 0.5) + '" width="18" height="2" rx="1" fill="' + dark + '"/>'; // crimp
+      else if (type === 2) o += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="9" ry="6.5" fill="' + col + '"/><ellipse cx="' + f(cx - 2.5) + '" cy="' + f(cy - 2.5) + '" rx="4" ry="2.2" fill="#fff" opacity="0.35"/>';  // sloper
+      else o += '<path d="M' + f(cx - 4) + " " + f(cy - 8) + " L" + f(cx + 4) + " " + f(cy - 8) + " L" + f(cx + 6) + " " + f(cy + 7) + " L" + f(cx - 6) + " " + f(cy + 7) + 'Z" fill="' + col + '"/><path d="M' + f(cx + 2) + " " + f(cy - 7) + " L" + f(cx + 4) + " " + f(cy + 6) + '" stroke="' + dark + '" stroke-width="1.6"/>';  // pinch
+      return o + '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="1.4" fill="#1d1a17"/>';
     }
-    out += '<rect y="' + H * 0.78 + '" width="' + W + '" height="' + H * 0.22 + '" fill="#2b4f78"/>' +             // crash pads
-           '<rect y="' + H * 0.78 + '" width="' + W + '" height="5" fill="#3d6898"/>' +
-           '<path d="M' + W * 0.33 + " " + H * 0.78 + " V" + H + " M" + W * 0.66 + " " + H * 0.78 + " V" + H + '" stroke="#1f3b5c" stroke-width="2"/>';
-    out += '<rect x="20" y="4" width="' + (W - 40) + '" height="5" rx="2" fill="#fff1cf"/>' +                    // strip light
-           '<rect width="' + W + '" height="' + H + '" fill="url(#gymlight)"/>';
+    routes.forEach(function (c, ri) {
+      var x0 = 18 + ri * 78;                       // each route climbs roughly a vertical line
+      for (var k = 0; k < 6; k++) {
+        var gx = Math.round((x0 + (r() - 0.5) * 50) / cell), gy = Math.round((FLOOR - 26 - k * 30 - r() * 8) / cell);
+        var key = gx + "," + gy;
+        if (used[key] || gx < 0 || gx * cell > W - 10 || gy < 1) continue;
+        used[key] = 1;
+        var hx = gx * cell + 12, hy = gy * cell;
+        holds += hold(hx, hy, (r() * 4) | 0, c);
+        if (k === 0) tape += '<path d="M' + (hx - 6) + " " + (hy + 10) + " l6 6 l6 -6" + '" stroke="' + c[0] + '" stroke-width="3" fill="none"/>';  // start tape
+      }
+    });
+    out += holds + tape;
+    // a climber on the overhang: arms up to a hold, feet smeared, chalk bag
+    var cx = A + 58, cy = 92;
+    out += '<g fill="#2b2522" stroke="#2b2522" stroke-linecap="round">' +
+      '<circle cx="' + cx + '" cy="' + (cy - 26) + '" r="7"/>' +
+      '<path d="M' + cx + " " + (cy - 18) + " L" + (cx + 2) + " " + (cy + 14) + '" stroke-width="11"/>' +
+      '<path d="M' + (cx - 2) + " " + (cy - 14) + " L" + (cx - 12) + " " + (cy - 40) + " M" + (cx + 4) + " " + (cy - 14) + " L" + (cx + 16) + " " + (cy - 38) + '" stroke-width="4.5" fill="none"/>' +
+      '<path d="M' + cx + " " + (cy + 14) + " L" + (cx - 16) + " " + (cy + 26) + " L" + (cx - 10) + " " + (cy + 44) + " M" + (cx + 4) + " " + (cy + 14) + " L" + (cx + 20) + " " + (cy + 30) + " L" + (cx + 14) + " " + (cy + 46) + '" stroke-width="5.5" fill="none"/>' +
+      '</g><rect x="' + (cx - 1) + '" y="' + (cy + 8) + '" width="7" height="8" rx="2" fill="#e4572e"/>' +
+      hold(cx - 12, cy - 44, 0, routes[0]) + hold(cx + 17, cy - 42, 2, routes[0]);
+    // sign
+    out += '<rect x="' + (W / 2 - 52) + '" y="6" width="104" height="22" rx="3" fill="#1f1b18"/>' +
+           '<text x="' + (W / 2) + '" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="#f3c13a">BOULDER</text>';
+    // crash pads with seams, a chalk bucket and a brush
+    out += '<rect y="' + FLOOR + '" width="' + W + '" height="' + (H - FLOOR) + '" fill="#2b4f78"/>' +
+           '<rect y="' + FLOOR + '" width="' + W + '" height="6" fill="#4a79ad"/>' +
+           '<path d="M' + (W * 0.34) + " " + FLOOR + " V" + H + " M" + (W * 0.68) + " " + FLOOR + " V" + H + '" stroke="#1d3a5a" stroke-width="2.5"/>' +
+           '<rect x="' + (W - 48) + '" y="' + (FLOOR - 14) + '" width="18" height="16" rx="3" fill="#e9e6df"/><ellipse cx="' + (W - 39) + '" cy="' + (FLOOR - 14) + '" rx="9" ry="3" fill="#ffffff"/>';
+    // warm strip light and a falloff toward the floor
+    out += '<rect x="10" y="0" width="' + (W - 20) + '" height="4" fill="#fff1cf"/><rect width="' + W + '" height="' + H + '" fill="url(#gymlight)"/>';
     return '<svg class="gym" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
-      '<defs><linearGradient id="gymlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.25"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0.3"/></linearGradient></defs>' + out + "</svg>";
+      '<defs><linearGradient id="gymlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.22"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0.25"/></linearGradient></defs>' + out + "</svg>";
   }
 
   // ================= motorcycle =================
@@ -443,9 +483,10 @@ chain() +
   var menuTpl = document.querySelector("template[data-screen]");
   var bikeLayer = '<svg class="scene-bike" viewBox="860 360 480 250" width="480" height="250" aria-hidden="true" focusable="false">' +
     '<ellipse cx="1100" cy="592" rx="200" ry="11" fill="#2c2b28" opacity="0.45"/>' + bike() + "</svg>";
-  var garage = '<div class="scene-garage" role="button" tabindex="-1" aria-label="Garage door" style="left:' + GARAGE.x + "px;top:" + GARAGE.y + "px;width:" + GARAGE.w + "px;height:" + GARAGE.h + 'px">' +
-    gym() + '<div class="shutter"></div></div>';
-  host.innerHTML = '<div class="scene-stage">' + art1 + garage + bikeLayer + '<canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + '<div class="scene-dim"></div>' + "</div>";
+  var garage = '<div class="scene-garage" aria-hidden="true" style="left:' + GARAGE.x + "px;top:" + GARAGE.y + "px;width:" + GARAGE.w + "px;height:" + GARAGE.h + 'px">' +
+    gym() + '<div class="shutter"><i class="handle"></i></div></div>';
+  var spill = '<div class="garage-spill" style="left:' + (GARAGE.x - 60) + "px;top:" + (GARAGE.y + GARAGE.h - 6) + "px;width:" + (GARAGE.w + 120) + 'px"></div>';
+  host.innerHTML = '<div class="scene-stage">' + art1 + garage + spill + bikeLayer + '<canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + '<div class="scene-dim"></div>' + "</div>";
   var stage = host.querySelector(".scene-stage");
   var lampEl = host.querySelector(".scene-lamp");
   if (menuTpl) {
@@ -560,9 +601,11 @@ chain() +
       simT += h;
       var acc = -K * Math.sin(th) - C * om + calm() * (0.03 * Math.sin(simT * 2.3) + 0.012 * Math.sin(simT * 0.9 + 1.3));
       if (grab !== null) acc += 14 * (grab - th) - 3 * om;
+      else if (hovering) acc += -10 * om - 20 * th;
       om = clamp(om + acc * h, MAX_OM);
       th += om * h;
-      if (th > MAX_TH) { th = MAX_TH; om = Math.min(om, 0); } else if (th < -MAX_TH) { th = -MAX_TH; om = Math.max(om, 0); }
+      var lim = hovering && grab === null ? 0.05 : MAX_TH;
+      if (th > lim) { th = lim; om = Math.min(om, 0); } else if (th < -lim) { th = -lim; om = Math.max(om, 0); }
     }
     lampEl.style.transform = "rotate(" + (-th * 57.2958).toFixed(2) + "deg)";
   }
@@ -572,7 +615,7 @@ chain() +
     var p = toStage(e), t = performance.now();
     if (grab !== null) {
       grab = clamp(Math.atan2(p[0] - PIVOT.x, Math.max(40, p[1] - PIVOT.y)), MAX_TH);
-    } else if (lastP && running) {
+    } else if (lastP && running && !hovering) {
       var lx = PIVOT.x + Math.sin(th) * (LAMP_LEN + 70), ly = PIVOT.y + Math.cos(th) * (LAMP_LEN + 70);
       if (Math.abs(p[0] - lx) < 70 && Math.abs(p[1] - ly) < 90) {
         var vx = (p[0] - lastP[0]) / Math.max(8, t - lastP[2]); // stage units per ms
@@ -582,7 +625,15 @@ chain() +
     lastP = [p[0], p[1], t];
   });
   var downAt = null; // a press that moves less than 4px is a click: it switches the lamp on/off
-  lampEl.querySelector(".lamp-body").addEventListener("pointerdown", function (e) {
+  // A fixed (non-swinging) hit area around the lamp's rest position. While the cursor is over it
+  // the lamp is held almost still (heavy damping, at most ~3 degrees), so it never slides out from
+  // under the cursor and is easy to click.
+  var hit = document.createElement("div"), hovering = false;
+  hit.className = "lamp-hit";
+  stage.appendChild(hit);
+  hit.addEventListener("pointerenter", function () { hovering = true; });
+  hit.addEventListener("pointerleave", function () { hovering = false; });
+  hit.addEventListener("pointerdown", function (e) {
     downAt = [e.clientX, e.clientY];
     if (!running) return;
     e.preventDefault();
@@ -649,7 +700,16 @@ chain() +
 
   // ================= garage door =================
   var garageEl = host.querySelector(".scene-garage");
-  garageEl.addEventListener("click", function () { garageEl.classList.toggle("open"); });
+  // open: a small tug down, roll up with easing, a bounce at the top. close: roll down, bump the floor.
+  garageEl.addEventListener("click", function () {
+    var open = !garageEl.classList.contains("open");
+    garageEl.classList.toggle("open", open);
+    garageEl.classList.toggle("closing", !open);
+    host.classList.toggle("garage-open", open);
+  });
+  garageEl.querySelector(".shutter").addEventListener("animationend", function (e) {
+    if (e.animationName === "garage-close") garageEl.classList.remove("closing");
+  });
 
   // ================= API for the project overlay =================
   window.CafeScene = {

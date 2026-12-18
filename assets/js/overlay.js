@@ -19,7 +19,7 @@
       '<div class="header-left"><button type="button" class="header-back" data-close>&larr; Back to the café</button></div>' +
       '<nav class="nav" aria-label="Main">' +
         '<a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>' +
-        '<button type="button" class="nav-btn rain-btn" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="rain-label">Rain: off</span></button>' +
+        '<label class="rain-ctl" title="Rain volume"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5C6 4.5 4 6.8 4 9.2a4 4 0 0 0 8 0C12 6.8 10 4.5 8 1.5z" fill="currentColor"/></svg><input type="range" data-rain-volume min="0" max="0.3" step="0.005" value="0" aria-label="Rain volume"></label>' +
         '<button type="button" class="nav-btn" data-copy="calle.bergbom@gmail.com">Copy email</button>' +
       "</nav></div></header>" +
     '<div class="overlay-body"></div>';
@@ -127,6 +127,12 @@
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (DOWN[e.key]) { e.preventDefault(); select(sel + 1); }
     else if (UP[e.key]) { e.preventDefault(); select(sel - 1); }
-    else if (e.key === "Enter" && (!t || t === document.body || items.indexOf(t) >= 0)) { e.preventDefault(); items[sel].click(); }
+    else if (e.key === "Enter") {
+      // a click on the on-screen Enter cap (synthetic event) always opens the selection; a physical
+      // Enter does too unless a real control (button, link, slider) has focus and should get it
+      var control = t && t !== document.body && items.indexOf(t) < 0 && t.matches && t.matches("a[href], button, input, select, textarea, [contenteditable]");
+      if (e.isTrusted && control) return;
+      e.preventDefault(); items[sel].click();
+    }
   });
 })();

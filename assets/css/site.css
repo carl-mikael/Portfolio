@@ -430,8 +430,8 @@ body.cafe::before { content: none; }
 }
 
 .scene-lamp { position: absolute; left: 710px; top: -300px; width: 800px; height: 820px; overflow: visible; transform-origin: 400px 0; pointer-events: none; will-change: transform; }
-.scene-lamp .lamp-body { pointer-events: all; cursor: grab; }
-.scene.grabbing, .scene.grabbing .lamp-body { cursor: grabbing; }
+.lamp-hit { position: absolute; left: 1030px; top: -40px; width: 160px; height: 250px; z-index: 1; cursor: pointer; }
+.scene.grabbing, .scene.grabbing .lamp-hit { cursor: grabbing; }
 .scene { touch-action: manipulation; }
 
 /* Zoom into the monitor when a project opens */
@@ -548,7 +548,7 @@ body.project main { animation: pagein 0.35s ease-out; }
   body.project main { animation: none; }
 }
 .scene.still .scene-steam .wisp { animation-play-state: paused; }
-.rain-toggle.floating.motion { right: 150px; }
+.rain-toggle.floating.motion { right: 190px; }
 .rain-toggle[data-motion-toggle] .bar { opacity: 1; }
 .rain-toggle[data-motion-toggle][aria-pressed="true"] .play { display: none; }
 .rain-toggle[data-motion-toggle][aria-pressed="false"] .bar { display: none; }
@@ -586,10 +586,15 @@ body.project .next a:hover span, .project-overlay .next a:hover span { color: #e
 .scene-art .kc.down { transform: translateY(2.5px); }
 .scene-art .kc.down .tf { filter: brightness(0.9); }
 
-/* rain volume slider under the toggle */
-.rain-vol.floating { position: fixed; top: 58px; right: 16px; z-index: 2; width: 104px; accent-color: #f0885f; opacity: 0.75; }
-.rain-vol.floating:hover { opacity: 1; }
-.overlay-open .rain-vol.floating { display: none; }
+/* rain: a single volume slider in a pill; starts at zero, the drop icon lights up while playing */
+.rain-ctl { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px;
+  background: rgba(20, 16, 14, 0.55); border: 1px solid rgba(244, 236, 226, 0.5); color: #f4ece2; backdrop-filter: blur(6px); cursor: pointer; }
+.rain-ctl svg { width: 14px; height: 14px; opacity: 0.55; transition: opacity 0.2s, color 0.2s; }
+.rain-ctl.is-on svg { opacity: 1; color: #f0885f; }
+.rain-ctl input { width: 110px; margin: 0; accent-color: #f0885f; cursor: pointer; }
+.rain-ctl.floating { position: fixed; top: 16px; right: 16px; z-index: 2; }
+.overlay-open .rain-ctl.floating { display: none; }
+.project-overlay .rain-ctl { height: 32px; background: transparent; border-color: #4a4a54; backdrop-filter: none; }
 
 /* bike on its own layer, in front of the garage */
 .scene-bike { position: absolute; left: 860px; top: 360px; width: 480px; height: 250px; pointer-events: none; }
@@ -598,11 +603,26 @@ body.project .next a:hover span, .project-overlay .next a:hover span { color: #e
 .scene-garage { position: absolute; overflow: hidden; cursor: pointer; }
 .scene-garage .gym { position: absolute; inset: 0; display: block; }
 .scene-garage .shutter {
-  position: absolute; inset: 0; will-change: transform; transition: transform 1.6s cubic-bezier(.45, .05, .25, 1);
-  background: linear-gradient(#585d62, #585d62) bottom / 100% 10px no-repeat,
-              repeating-linear-gradient(180deg, #7b8085 0 7px, #5c6166 7px 9px);
+  position: absolute; inset: 0; will-change: transform;
+  background: linear-gradient(#55595e, #55595e) bottom / 100% 12px no-repeat,
+              repeating-linear-gradient(180deg, #858a8f 0 2px, #7b8085 2px 7px, #5c6166 7px 9px);
+  box-shadow: inset 0 -14px 0 -2px #45494e;
 }
-.scene-garage.open .shutter { transform: translateY(calc(-100% + 8px)); }
+.scene-garage .handle { position: absolute; left: 50%; bottom: 16px; width: 34px; height: 6px; margin-left: -17px; border-radius: 3px; background: #3a3e43; }
+.scene-garage.open .shutter { animation: garage-open 1.9s cubic-bezier(.5, 0, .3, 1) forwards; }
+.scene-garage.closing .shutter { animation: garage-close 1.5s cubic-bezier(.45, 0, .7, 1) forwards; }
+.scene-garage:not(.open):not(.closing):hover .shutter { animation: garage-wobble 0.7s ease-in-out; }
+@keyframes garage-open {
+  0% { transform: translateY(0); } 10% { transform: translateY(5px); }
+  82% { transform: translateY(calc(-100% + 2px)); } 90% { transform: translateY(calc(-100% + 16px)); } 100% { transform: translateY(calc(-100% + 8px)); }
+}
+@keyframes garage-close {
+  0% { transform: translateY(calc(-100% + 8px)); } 84% { transform: translateY(0); } 92% { transform: translateY(-7px); } 100% { transform: translateY(0); }
+}
+@keyframes garage-wobble { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } 60% { transform: translateY(1px); } 80% { transform: translateY(-1px); } }
+.garage-spill { position: absolute; height: 46px; pointer-events: none; opacity: 0; transition: opacity 1.2s 0.4s;
+  background: radial-gradient(50% 60% at 50% 0, rgba(255, 210, 150, 0.45), rgba(255, 210, 150, 0)); }
+.scene.garage-open .garage-spill { opacity: 1; }
 
 /* lamp switched off: no glow, dark bulb, the counter falls into shadow */
 .scene-lamp .boff { opacity: 0; transition: opacity 0.3s; }
