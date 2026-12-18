@@ -1,6 +1,7 @@
 // Rain on the window: a recorded loop (assets/audio/rain-on-window.mp3, see assets/audio/CREDITS.md),
 // pre-filtered offline (high-pass 90 Hz, low-pass ~4.2 kHz) so it is soft and dark, like rain heard
-// from inside. Played quietly, about -36 dBFS RMS.
+// from inside. Played softly, about -27 dBFS RMS: quiet, but audible on laptop speakers
+// (-36 dBFS, the previous level, was effectively silent).
 //
 // MP3 files carry encoder padding, so looping the decoded buffer as-is clicks at the seam.
 // On first play the buffer is trimmed and its tail is equal-power crossfaded into its head,
@@ -10,7 +11,7 @@
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext;
   var SRC = (document.currentScript && document.currentScript.src || location.href).replace(/js\/rain-audio\.js.*$/, "audio/rain-on-window.mp3");
-  var LEVEL = 0.55, XFADE = 2.5, TRIM = 0.06;
+  var LEVEL = 1.4, XFADE = 2.5, TRIM = 0.06;
 
   function seamless(ac, buf) {
     var sr = buf.sampleRate, trim = Math.floor(TRIM * sr), x = Math.floor(XFADE * sr);

@@ -32,20 +32,7 @@
   function pts(list) { return list.map(function (p) { return f(p[0]) + "," + f(p[1]); }).join(" "); }
 
   // ================= outside: Japanese garden =================
-  function toro(x, y) { // stone lantern with a lit fire box
-    return '<g>' +
-      '<rect x="' + (x - 34) + '" y="' + (y - 14) + '" width="68" height="14" rx="3" fill="#7d8079"/>' +
-      '<rect x="' + (x - 12) + '" y="' + (y - 86) + '" width="24" height="74" fill="#8a8d86"/>' +
-      '<rect x="' + (x - 30) + '" y="' + (y - 98) + '" width="60" height="14" rx="3" fill="#7d8079"/>' +
-      '<rect x="' + (x - 24) + '" y="' + (y - 140) + '" width="48" height="42" fill="#8a8d86"/>' +
-      '<rect x="' + (x - 13) + '" y="' + (y - 132) + '" width="26" height="26" fill="#ffd391"/>' +
-      '<path d="M' + (x - 58) + " " + (y - 140) + " Q" + x + " " + (y - 168) + " " + (x + 58) + " " + (y - 140) + " L" + (x + 34) + " " + (y - 160) + " L" + (x - 34) + " " + (y - 160) + ' Z" fill="#767971"/>' +
-      '<path d="M' + (x - 50) + " " + (y - 143) + " Q" + x + " " + (y - 166) + " " + (x + 50) + " " + (y - 143) + '" stroke="#7fbf45" stroke-width="5" fill="none" opacity="0.9"/>' +
-      '<circle cx="' + x + '" cy="' + (y - 170) + '" r="9" fill="#7d8079"/>' +
-      "</g>";
-  }
-
-  // Close-up moss garden: mossy boulders, a small cascade into a clear koi pond, stone lantern.
+  // ---- lush waterfall glade: sunlit canopy, mossy cliff with two falls, turquoise pool, azaleas ----
   // Smooth organic outline through n jittered points (Catmull-Rom to cubic Bezier).
   function blob(cx, cy, rx, ry, seed, n, jit, flat) {
     var r = rnd(seed), p = [];
@@ -55,39 +42,38 @@
       if (flat !== undefined) y = Math.min(y, cy + ry * flat);
       p.push([cx + Math.cos(a) * rx * k, y]);
     }
-    var d = "M" + f(p[0][0]) + " " + f(p[0][1]);
-    for (var j = 0; j < n; j++) {
-      var p0 = p[(j - 1 + n) % n], p1 = p[j], p2 = p[(j + 1) % n], p3 = p[(j + 2) % n];
+    return smooth(p, true);
+  }
+  function smooth(p, closed) {
+    var n = p.length, d = "M" + f(p[0][0]) + " " + f(p[0][1]), last = closed ? n : n - 1;
+    function at(i) { return closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; }
+    for (var j = 0; j < last; j++) {
+      var p0 = at(j - 1), p1 = at(j), p2 = at(j + 1), p3 = at(j + 2);
       d += " C" + f(p1[0] + (p2[0] - p0[0]) / 6) + " " + f(p1[1] + (p2[1] - p0[1]) / 6) + " " +
            f(p2[0] - (p3[0] - p1[0]) / 6) + " " + f(p2[1] - (p3[1] - p1[1]) / 6) + " " + f(p2[0]) + " " + f(p2[1]);
     }
-    return d + "Z";
+    return d + (closed ? "Z" : "");
   }
-  function leaf(x, y, size, rot, color) { // Japanese maple: seven slender pointed lobes from one point
+  function leaf(x, y, size, rot, color) { // broad maple/plane leaf: lobes joined at the base
     var d = "", base = (rot - 90) * Math.PI / 180;
-    for (var i = -3; i <= 3; i++) {
-      var a = base + i * 0.44, L = size * (1 - Math.abs(i) * 0.12), w = 0.42;
-      var tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L;
-      d += "M" + f(x) + " " + f(y) + " Q" + f(x + Math.cos(a - w) * L * 0.55) + " " + f(y + Math.sin(a - w) * L * 0.55) + " " + f(tx) + " " + f(ty) +
-           " Q" + f(x + Math.cos(a + w) * L * 0.55) + " " + f(y + Math.sin(a + w) * L * 0.55) + " " + f(x) + " " + f(y) + "Z";
+    for (var i = -2; i <= 2; i++) {
+      var a = base + i * 0.55, L = size * (1 - Math.abs(i) * 0.16), w = 0.5;
+      d += "M" + f(x) + " " + f(y) + " Q" + f(x + Math.cos(a - w) * L * 0.6) + " " + f(y + Math.sin(a - w) * L * 0.6) + " " + f(x + Math.cos(a) * L) + " " + f(y + Math.sin(a) * L) +
+           " Q" + f(x + Math.cos(a + w) * L * 0.6) + " " + f(y + Math.sin(a + w) * L * 0.6) + " " + f(x) + " " + f(y) + "Z";
     }
-    return '<path d="' + d + '" fill="' + color + '"/><circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(size * 0.22) + '" fill="' + color + '"/>';
+    return '<path d="' + d + '" fill="' + color + '"/>';
   }
-  function mapleBranch(seed, x0, y0, x1, y1, n) { // a branch reaching in from the top edge
-    var r = rnd(seed), mx = (x0 + x1) / 2, my = Math.max(y0, y1) + 40;
-    var out = '<path d="M' + x0 + " " + y0 + " Q" + f(mx) + " " + f(my) + " " + x1 + " " + y1 + '" stroke="#24160f" stroke-width="6" fill="none" stroke-linecap="round"/>';
-    var cols = ["#4e8a22", "#6aa52c", "#82bb38", "#97cb47", "#5d9a28"];
+  function foliage(seed, cx, cy, rx, ry, n, cols, smin, smax) { // a cloud of leaves
+    var r = rnd(seed), out = "";
     for (var i = 0; i < n; i++) {
-      var t = r(), it = 1 - t;
-      var bx = it * it * x0 + 2 * it * t * mx + t * t * x1, by = it * it * y0 + 2 * it * t * my + t * t * y1;
-      var lx = bx + (r() - 0.5) * 70, ly = by + 4 + r() * 42;
-      out += leaf(lx, ly, 15 + r() * 10, (r() - 0.5) * 80 + 180, cols[(r() * cols.length) | 0]);
+      var a = r() * Math.PI * 2, d = Math.sqrt(r());
+      out += leaf(f(cx + Math.cos(a) * rx * d), f(cy + Math.sin(a) * ry * d), smin + r() * (smax - smin), r() * 360, cols[(r() * cols.length) | 0]);
     }
     return out;
   }
-  function boulder(cx, cy, rx, ry, seed) { // grey stone mostly covered by a cushion of moss
-    var stone = blob(cx, cy, rx, ry, seed, 9, 0.25, 0.55), moss = blob(cx, cy - ry * 0.06, rx * 1.04, ry * 0.94, seed + 7, 10, 0.18);
-    return '<ellipse cx="' + cx + '" cy="' + f(cy + ry * 0.55) + '" rx="' + f(rx * 1.05) + '" ry="' + f(ry * 0.22) + '" fill="#13240e" opacity="0.5" filter="url(#blur6)"/>' +
+  function boulder(cx, cy, rx, ry, seed) { // grey stone with a cushion of moss on top
+    var stone = blob(cx, cy, rx, ry, seed, 9, 0.25, 0.55), moss = blob(cx, cy - ry * 0.18, rx * 0.98, ry * 0.8, seed + 7, 10, 0.22);
+    return '<ellipse cx="' + cx + '" cy="' + f(cy + ry * 0.55) + '" rx="' + f(rx * 1.05) + '" ry="' + f(ry * 0.22) + '" fill="#0d2a22" opacity="0.45" filter="url(#blur6)"/>' +
            '<path d="' + stone + '" fill="url(#stone)"/>' +
            '<path d="' + moss + '" fill="url(#mosscap)" filter="url(#mossy)"/>';
   }
@@ -104,71 +90,92 @@
         out += '<path d="M' + f(cx) + " " + f(cy) + " q" + f(Math.cos(pa - s * 0.3) * pl * 0.6) + " " + f(Math.sin(pa - s * 0.3) * pl * 0.6) + " " + f(Math.cos(pa) * pl) + " " + f(Math.sin(pa) * pl) + '"/>';
       });
     }
-    return '<g stroke="' + (r() < 0.5 ? "#6fae34" : "#7dbb3c") + '" stroke-width="3" stroke-linecap="round" fill="none"><path d="' + d + '" stroke-width="2"/>' + out + "</g>";
+    return '<g stroke="' + (r() < 0.5 ? "#4f9a2c" : "#62ad34") + '" stroke-width="3" stroke-linecap="round" fill="none"><path d="' + d + '" stroke-width="2"/>' + out + "</g>";
+  }
+  function azalea(seed, cx, cy, rx, ry, n, cols) { // dark leafy shrub smothered in small five-petal flowers
+    var r = rnd(seed), out = '<path d="' + blob(cx, cy, rx, ry, seed, 11, 0.35, 0.6) + '" fill="#1f4a1c"/>';
+    out += foliage(seed + 1, cx, cy, rx * 0.95, ry * 0.85, Math.round(n * 0.5), ["#2f6a24", "#3d7d2a", "#275a20"], 6, 10);
+    for (var i = 0; i < n; i++) {
+      var a = r() * Math.PI * 2, d = Math.pow(r(), 0.35), x = cx + Math.cos(a) * rx * d * 0.92, y = cy + Math.sin(a) * ry * d * 0.8 - ry * 0.1;
+      if (i % 7 === 0) out += '<circle cx="' + f(x) + '" cy="' + f(y + 4) + '" r="' + f(14) + '" fill="#123210" opacity="0.35"/>';
+      var c = cols[(r() * cols.length) | 0], s = 4.6 + r() * 3, fl = "";
+      for (var k = 0; k < 5; k++) { var b = k * 1.2566 + r() * 0.3; fl += '<circle cx="' + f(x + Math.cos(b) * s * 0.6) + '" cy="' + f(y + Math.sin(b) * s * 0.6) + '" r="' + f(s * 0.62) + '"/>'; }
+      out += '<g fill="' + c + '">' + fl + '</g><circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(s * 0.28) + '" fill="#fff2f8" opacity="0.85"/>';
+    }
+    return out;
   }
   function koi(x, y, s, rot, body, spot) {
-    return '<g transform="translate(' + x + " " + y + ") rotate(" + rot + ") scale(" + s + ')">' +
+    return '<g transform="translate(' + x + " " + y + ") rotate(" + rot + ") scale(" + s + ')" opacity="0.85">' +
       '<path d="M-22 0 C-12 -8 10 -8 20 0 C10 8 -12 8 -22 0Z" fill="' + body + '"/>' +
       '<path d="M-20 0 L-32 -7 L-29 0 L-32 7Z" fill="' + body + '" opacity="0.85"/>' +
-      '<path d="M2 -5 l-6 -7 l-2 6z M2 5 l-6 7 l-2 -6z" fill="' + body + '" opacity="0.7"/>' +
       (spot ? '<ellipse cx="6" cy="-1" rx="6" ry="3.5" fill="' + spot + '"/>' : "") + "</g>";
   }
-  function bambooSpout(x, y) { // kakei: bamboo pipe pouring into a stone basin (tsukubai)
-    return '<g>' +
-      '<rect x="' + (x - 70) + '" y="' + (y - 8) + '" width="120" height="14" rx="7" fill="#9aa34a"/>' +
-      '<rect x="' + (x - 70) + '" y="' + (y - 8) + '" width="120" height="4" rx="2" fill="#c9cf7a" opacity="0.7"/>' +
-      '<rect x="' + (x + 2) + '" y="' + (y - 9) + '" width="4" height="16" fill="#6f7a2e"/>' +
-      '<path d="M' + (x + 50) + " " + y + " C" + (x + 60) + " " + (y + 6) + " " + (x + 58) + " " + (y + 30) + " " + (x + 56) + " " + (y + 58) + '" stroke="#d8f0f4" stroke-width="3" fill="none" opacity="0.8"/>' +
-      '<path d="' + blob(x + 56, y + 76, 48, 22, 61, 8, 0.15) + '" fill="url(#stone)"/>' +
-      '<ellipse cx="' + (x + 56) + '" cy="' + (y + 68) + '" rx="32" ry="8" fill="#4f9a95"/>' +
-      '<ellipse cx="' + (x + 56) + '" cy="' + (y + 67) + '" rx="20" ry="3.5" fill="#c6ecea" opacity="0.6"/>' +
-      '<path d="' + blob(x + 40, y + 92, 60, 14, 62, 9, 0.3) + '" fill="url(#mosscap)" filter="url(#mossy)"/>' +
-      "</g>";
-  }
-  function pond() { // clear water: light from above at the far edge, pebbles and koi visible below
-    var r = rnd(17), out = '<path d="M160 214 C360 200 520 226 700 216 C900 204 1150 222 1440 208 L1440 486 L160 486Z" fill="url(#water)"/>';
-    for (var i = 0; i < 120; i++) { // pebbles on the bottom, fainter with depth
-      var py = 236 + r() * 240, sz = 3 + r() * 9 * (0.5 + (py - 236) / 240);
-      out += '<ellipse cx="' + f(160 + r() * 1280) + '" cy="' + f(py) + '" rx="' + f(sz) + '" ry="' + f(sz * 0.45) + '" fill="' + (r() < 0.5 ? "#9fc3b0" : "#6f9a88") + '" opacity="' + f(0.25 + r() * 0.3) + '"/>';
+  function pool() { // turquoise water, light pooling under the falls, floating leaves
+    var r = rnd(17), out = '<path d="M160 206 C360 196 520 214 700 208 C900 200 1150 214 1440 204 L1440 486 L160 486Z" fill="url(#water)"/>';
+    out += '<g filter="url(#blur6)"><ellipse cx="600" cy="236" rx="190" ry="30" fill="#c9fff2" opacity="0.55"/><ellipse cx="1000" cy="226" rx="90" ry="16" fill="#c9fff2" opacity="0.4"/>' +
+           '<ellipse cx="380" cy="300" rx="260" ry="40" fill="#0b4e5a" opacity="0.35"/><ellipse cx="1200" cy="330" rx="300" ry="50" fill="#33e0c0" opacity="0.25"/></g>';
+    for (var i = 0; i < 90; i++) { // floating leaves, more toward the front
+      var y = 250 + Math.pow(r(), 0.6) * 225, x = 160 + r() * 1280, sz = 2.5 + (y - 250) / 225 * 4.5;
+      out += leaf(f(x), f(y), sz, r() * 360, ["#e2b14a", "#d98b2b", "#f0cf6a", "#c9732a"][(r() * 4) | 0]).replace("<path", '<path transform="translate(0 0)" opacity="0.9"');
     }
-    out += koi(960, 300, 1.1, 8, "#f07a2a", "#fff2e0") + koi(1250, 400, 1.3, 172, "#f6f1e8", "#e0452a") +
-           koi(1395, 330, 1, -160, "#f2b23a", null) + koi(420, 250, 0.8, -6, "#f07a2a", "#f6f1e8");
-    // reflections of the bank and boulders, and the lantern's warm streak
-    out += '<g filter="url(#blur6)" opacity="0.45"><ellipse cx="380" cy="232" rx="200" ry="16" fill="#2c5a1c"/><ellipse cx="1060" cy="228" rx="160" ry="14" fill="#2c5a1c"/>' +
-           '<rect x="1328" y="300" width="44" height="120" fill="#ffd08a" opacity="0.5"/></g>';
-    out += '<g stroke="#eafffb" stroke-width="1.3" fill="none" opacity="0.5"><path d="M760 236 q70 -5 140 0"/><path d="M1120 260 q90 -5 180 0"/><path d="M240 300 q60 -4 120 0"/><path d="M880 360 q80 -5 160 0"/></g>';
-    out += '<g fill="#4f9a33"><path d="M880 246 a18 7 0 1 0 1 0 l-2 7z"/><path d="M1180 236 a14 5.5 0 1 0 1 0z"/><path d="M300 274 a16 6 0 1 0 1 0z"/></g>';
-    // foam where the cascade lands
-    out += '<g filter="url(#blur3)"><ellipse cx="640" cy="222" rx="56" ry="9" fill="#f2fbfa" opacity="0.8"/></g>';
+    out += koi(880, 300, 1.1, 8, "#f07a2a", "#fff2e0") + koi(1330, 410, 1.2, 172, "#f6f1e8", "#e0452a");
+    out += '<g stroke="#eafffb" stroke-width="1.3" fill="none" opacity="0.45"><path d="M760 230 q70 -5 140 0"/><path d="M1120 258 q90 -5 180 0"/><path d="M240 300 q60 -4 120 0"/><path d="M880 360 q80 -5 160 0"/></g>';
+    out += '<g filter="url(#blur3)"><ellipse cx="600" cy="214" rx="90" ry="10" fill="#f2fbfa" opacity="0.85"/><ellipse cx="1005" cy="208" rx="40" ry="6" fill="#f2fbfa" opacity="0.7"/></g>';
+    return out;
+  }
+  function tree() { // pale trunk arching in from the left, canopy of sunlit yellow-green leaves
+    // branches reaching in over the water from the top edge (the trunks are out of frame)
+    var branch = smooth([[150, -40], [300, -6], [470, 26], [640, 44], [780, 30]], false);
+    var branch2 = smooth([[1450, -90], [1260, -60], [1080, -40], [960, 4]], false);
+    var out = '<path d="' + branch + '" stroke="#4a4234" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+              '<path d="' + branch + '" stroke="#8d846e" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(0 -3)" opacity="0.7"/>' +
+              '<path d="' + branch2 + '" stroke="#4a4234" stroke-width="10" fill="none" stroke-linecap="round"/>';
+    var cols = ["#b9d64a", "#d4e35a", "#9cc43a", "#e2d860", "#86b534"];
+    out += foliage(76, 300, 6, 150, 40, 120, cols, 9, 16) + foliage(77, 540, 44, 110, 34, 90, cols, 9, 15) + foliage(71, 820, 50, 120, 46, 140, cols, 9, 16) + foliage(72, 940, 10, 100, 40, 110, cols, 9, 15) +
+           foliage(73, 1150, -170, 300, 110, 260, cols, 10, 18) + foliage(74, 560, -150, 280, 110, 220, cols, 10, 18);
+    // hanging twigs with a few leaves, like willowy ends
+    var r = rnd(75);
+    for (var i = 0; i < 14; i++) {
+      var x = 520 + r() * 520, y0 = -40 + r() * 70, len = 60 + r() * 90;
+      out += '<path d="M' + f(x) + " " + f(y0) + " q" + f((r() - 0.5) * 16) + " " + f(len / 2) + " " + f((r() - 0.5) * 10) + " " + f(len) + '" stroke="#6c6553" stroke-width="1.2" fill="none"/>';
+      for (var k = 0; k < 5; k++) out += leaf(f(x + (r() - 0.5) * 12), f(y0 + len * (0.3 + k * 0.17)), 5 + r() * 4, r() * 360, cols[(r() * cols.length) | 0]);
+    }
     return out;
   }
   function garden() {
     var r = rnd(9), bokeh = "";
-    for (var i = 0; i < 70; i++) {
-      var hi = r() < 0.3;
-      bokeh += '<circle cx="' + f(160 + r() * 1280) + '" cy="' + f(-300 + r() * 420) + '" r="' + f(12 + r() * 34) + '" fill="' + (hi ? "#b6d96a" : (r() < 0.5 ? "#2f5a23" : "#1d3a18")) + '" opacity="' + (hi ? 0.35 : 0.8) + '"/>';
+    for (var i = 0; i < 80; i++) {
+      var hi = r() < 0.4;
+      bokeh += '<circle cx="' + f(160 + r() * 1280) + '" cy="' + f(-300 + r() * 480) + '" r="' + f(12 + r() * 34) + '" fill="' + (hi ? "#e8f59a" : (r() < 0.5 ? "#4f8a2a" : "#2e5e22")) + '" opacity="' + (hi ? 0.5 : 0.8) + '"/>';
     }
-    return '<rect x="160" y="-300" width="1280" height="905" fill="url(#foliage)"/>' +
+    // hanging moss strands on the cliff
+    var vines = "", rv = rnd(13);
+    for (var v = 0; v < 40; v++) {
+      var vx = 220 + rv() * 1180, vy = -120 + rv() * 120, vl = 40 + rv() * 120;
+      vines += '<path d="M' + f(vx) + " " + f(vy) + " q" + f((rv() - 0.5) * 10) + " " + f(vl / 2) + " " + f((rv() - 0.5) * 6) + " " + f(vl) + '"/>';
+    }
+    return '<rect x="160" y="-300" width="1280" height="905" fill="url(#canopy)"/>' +
       '<g filter="url(#blur6)">' + bokeh + "</g>" +
-      '<rect x="160" y="0" width="1280" height="150" fill="url(#mist)" filter="url(#blur6)"/>' +
-      // moss slope behind the pond
-      '<path d="M160 70 C320 30 480 80 620 60 C800 34 960 70 1120 50 C1260 34 1360 60 1440 48 L1440 230 L160 230Z" fill="url(#mossbank)" filter="url(#mossy)"/>' +
-      fern(170, 120, 120, -60, 1, 2) + fern(1000, 110, 110, -120, -1, 3) + fern(1430, 150, 120, -120, -1, 4) +
-      boulder(330, 150, 130, 70, 21) + boulder(1060, 150, 110, 60, 22) + boulder(860, 196, 70, 30, 23) +
-      // cascade lip: two stones with the water between them (the falling water itself is an animated layer)
-      boulder(560, 130, 70, 52, 24) + boulder(720, 124, 66, 50, 25) +
-      pond() +
-      // island with the stone lantern
-      '<path d="' + blob(1350, 300, 92, 26, 31, 9, 0.25) + '" fill="url(#mosscap)" filter="url(#mossy)"/>' +
-      toro(1350, 300) +
-      '<circle cx="1350" cy="168" r="130" fill="url(#lanternglow)"/>' +
-      boulder(200, 300, 70, 34, 26) +
-      bambooSpout(150, 300) +
+      // mossy cliff behind the pool; the two falls (animated layers) run down its notches
+      '<path d="M160 -40 C300 -90 420 -60 520 -80 C600 -96 660 -70 700 -60 C800 -40 900 -90 1000 -70 C1150 -40 1300 -90 1440 -60 L1440 214 L160 214Z" fill="url(#cliff)"/>' +
+      '<path d="M160 -40 C300 -90 420 -60 520 -80 C600 -96 660 -70 700 -60 C800 -40 900 -90 1000 -70 C1150 -40 1300 -90 1440 -60 L1440 214 L160 214Z" fill="url(#mossbank)" filter="url(#mossy)" opacity="0.75"/>' +
+      '<g stroke="#4e7d2a" stroke-width="2" fill="none" opacity="0.7" stroke-linecap="round">' + vines + "</g>" +
+      // dark wet rock in the notches the water falls through
+      '<path d="M548 -40 C560 40 560 150 528 214 L676 214 C646 150 640 40 656 -40 C630 -56 574 -56 548 -40Z" fill="#203a30"/>' +
+      '<path d="M984 -40 C994 60 996 150 982 210 L1030 210 C1018 150 1018 60 1026 -40Z" fill="#203a30"/>' +
+      boulder(420, 180, 120, 52, 21) + boulder(760, 186, 100, 40, 22) + boulder(1170, 176, 130, 50, 23) + boulder(1380, 196, 80, 34, 24) +
+      fern(330, 170, 110, -60, 1, 2) + fern(880, 160, 100, -120, -1, 3) + fern(1300, 150, 110, -60, 1, 4) +
+      azalea(81, 1340, 90, 120, 80, 260, ["#e2449a", "#f06bb4", "#c92f7e", "#f58cc4"]) +
+      azalea(82, 1200, 40, 80, 50, 120, ["#d81f4c", "#e8395f", "#b9183e"]) +
+      pool() +
+      boulder(300, 330, 90, 36, 25) + boulder(1080, 300, 60, 24, 26) +
+      // left bank: big azalea and ferns spilling over the water
+      azalea(83, 230, 200, 150, 120, 420, ["#e2449a", "#f06bb4", "#c92f7e", "#f58cc4"]) +
+      fern(180, 320, 130, -40, 1, 5) +
       // near bank between the water and the gravel pad
       '<path d="M160 470 C420 456 700 482 960 466 C1180 452 1320 474 1440 462 L1440 500 L160 500Z" fill="url(#mosscap)" filter="url(#mossy)"/>' +
-      fern(1430, 478, 90, -130, -1, 5) +
-      mapleBranch(41, 150, -60, 560, 20, 60) + mapleBranch(52, 1450, -40, 1060, 10, 60) +
-      mapleBranch(43, 150, -280, 640, -170, 70) + mapleBranch(54, 1450, -270, 940, -160, 70);
+      fern(1430, 478, 90, -130, -1, 6) +
+      tree();
   }
   function rakedGravel() {
     var out = '<path d="M160 492 C420 484 1120 484 1440 492 L1440 605 L160 605 Z" fill="url(#gravel)"/>';
@@ -177,7 +184,7 @@
       out += '<path d="M160 ' + y + " C500 " + (y - 6) + " 1100 " + (y - 6) + " 1440 " + y + '" stroke="#cfcbc0" stroke-width="1.6" fill="none" opacity="0.55"/>' +
              '<path d="M160 ' + (y + 2.5) + " C500 " + (y - 3.5) + " 1100 " + (y - 3.5) + " 1440 " + (y + 2.5) + '" stroke="#7d7a72" stroke-width="1.2" fill="none" opacity="0.5"/>';
     }
-    [[760, 500, 30], [700, 494, 22]].forEach(function (s) { // stepping stones toward the water
+    [[760, 500, 30], [700, 494, 22]].forEach(function (s) {
       out += '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + s[2] + '" ry="' + f(s[2] * 0.28) + '" fill="#8d8b84"/>';
     });
     return out;
@@ -271,11 +278,12 @@
 '<svg class="scene-art" viewBox="0 -300 1600 1200" width="1600" height="1200" aria-hidden="true" focusable="false">' +
 '<defs>' +
   '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c120c"/><stop offset="1" stop-color="#3a2519"/></linearGradient>' +
-  '<linearGradient id="foliage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a10"/><stop offset="0.55" stop-color="#1f3b1c"/><stop offset="1" stop-color="#2f5a24"/></linearGradient>' +
+  '<linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc048"/><stop offset="0.4" stop-color="#4f8a2c"/><stop offset="1" stop-color="#244a1c"/></linearGradient>' +
+  '<linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a2c"/><stop offset="1" stop-color="#1e3a26"/></linearGradient>' +
   '<linearGradient id="mossbank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb83a"/><stop offset="0.4" stop-color="#4f8f26"/><stop offset="1" stop-color="#2c5a1a"/></linearGradient>' +
   '<linearGradient id="mosscap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6d452"/><stop offset="0.45" stop-color="#6aa82e"/><stop offset="1" stop-color="#3a6e20"/></linearGradient>' +
   '<linearGradient id="stone" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#9da49e"/><stop offset="1" stop-color="#687069"/></linearGradient>' +
-  '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcd2"/><stop offset="0.25" stop-color="#5fae9f"/><stop offset="1" stop-color="#2d6f66"/></linearGradient>' +
+  '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd3c0"/><stop offset="0.35" stop-color="#16b0a6"/><stop offset="0.75" stop-color="#0d8f93"/><stop offset="1" stop-color="#0b7487"/></linearGradient>' +
   // velvet moss: fractal noise split into light tips and dark hollows, kept inside the shape
   '<filter id="mossy" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="3" seed="4" result="n"/>' +
     '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.84  0 0 0 0 0.26  1.5 0 0 0 -0.8" result="hi"/><feComposite in="hi" in2="SourceGraphic" operator="in" result="hi2"/>' +
@@ -329,40 +337,44 @@
       [["Shift", 2.25, M], ["Zつ", 1, A], ["Xさ", 1, A], ["Cそ", 1, A], ["Vひ", 1, A], ["Bこ", 1, A], ["Nみ", 1, A], ["Mも", 1, A], [",ね", 1, A], [".る", 1, A], ["/め", 1, A], ["Shift", 1.75, M], ["↑", 1, A], ["End", 1, M]],
       [["Ctrl", 1.25, M], ["Win", 1.25, M], ["Alt", 1.25, M], ["", 6.25, S], ["Alt", 1, M], ["Fn", 1, M], [null, 1], ["←", 1, A], ["↓", 1, A], ["→", 1, A]]
     ];
-    var col = { m: ["#a9a8a3", "#c4c3be"], a: ["#c9c7c1", "#efeee9"], r: ["#b52746", "#ea3a5f"], s: ["#c9c7c1", "#f4f3ef"] };
+    // per colour: top face, front skirt, side skirts (the sides catch less light)
+    var col = { m: ["#c6c5c0", "#a3a29d", "#8f8e8a"], a: ["#f2f1ed", "#d2d0ca", "#bcbab4"], r: ["#ef3d63", "#bd284b", "#a32041"], s: ["#f4f3ef", "#d4d2cc", "#bebcb6"] };
     function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-    var out = "";
+    function poly(p, fill, extra) { return '<polygon points="' + pts(p) + '" fill="' + fill + '"' + (extra || "") + "/>"; }
+    var out = '<defs><linearGradient id="dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="0.7" stop-color="#000" stop-opacity="0.07"/><stop offset="1" stop-color="#fff" stop-opacity="0.18"/></linearGradient></defs>';
     // case: front face and top plate
     var c = quad(-0.35, -0.08, 16.35, 1.08);
-    out += '<polygon points="' + pts([c[3], c[2], [c[2][0] + 2, c[2][1] + 11], [c[3][0] - 2, c[3][1] + 11]]) + '" fill="#08080a"/>';
-    out += '<polygon points="' + pts(c) + '" fill="#18181b"/>';
+    out += poly([c[3], c[2], [c[2][0] + 2, c[2][1] + 11], [c[3][0] - 2, c[3][1] + 11]], "#08080a");
+    out += poly(c, "#18181b");
     out += '<polyline points="' + pts([c[3], c[0], c[1]]) + '" stroke="#3a3a40" stroke-width="1.5" fill="none"/>';
     rows.forEach(function (row, ri) {
       var u = 0, v0 = ri / 5 + 0.012, v1 = (ri + 1) / 5 - 0.012;
       row.forEach(function (k) {
         var w = k[1];
         if (k[0] !== null) {
-          var cc = col[k[2]], base = quad(u + 0.04, v0, u + w - 0.04, v1), top = quad(u + 0.14, v0 + 0.02, u + w - 0.14, v1 - 0.05, -3);
-          out += '<polygon points="' + pts(base) + '" fill="' + cc[0] + '"/><polygon points="' + pts(top) + '" fill="' + cc[1] + '"/>' +
-                 '<line x1="' + f(top[0][0]) + '" y1="' + f(top[0][1]) + '" x2="' + f(top[1][0]) + '" y2="' + f(top[1][1]) + '" stroke="#fff" stroke-opacity="0.35" stroke-width="0.8"/>';
+          // a cap is a frustum: footprint on the plate, smaller top face lifted 4 units
+          var cc = col[k[2]], b = quad(u + 0.03, v0, u + w - 0.03, v1), t = quad(u + 0.16, v0 + 0.012, u + w - 0.16, v1 - 0.07, -4);
+          out += poly([b[0], b[1], b[2], b[3]], "#0c0c0e", ' opacity="0.55" transform="translate(0 1.5)"') + // contact shadow
+                 poly([b[0], t[0], t[3], b[3]], cc[2]) + poly([b[1], t[1], t[2], b[2]], cc[2]) +           // side skirts
+                 poly([t[3], t[2], b[2], b[3]], cc[1]) +                                                   // front skirt
+                 poly(t, cc[0]) + poly(t, "url(#dish)");                                                     // dished top
           if (k[0]) {
-            // legends are printed on the cap's top face (inset from the skirt, lifted by dy -3)
-            var tv0 = v0 + 0.02, tv1 = v1 - 0.05, lab = k[0], fill = k[2] === R ? "#4a0816" : "#2e2e33";
-            var isAlpha = k[2] === A && lab.length === 2 && lab.charCodeAt(1) > 0x3000;
-            if (isAlpha) {
-              var tl = P(u + 0.3, tv0 + (tv1 - tv0) * 0.3), br = P(u + w - 0.3, tv0 + (tv1 - tv0) * 0.74);
-              out += '<text x="' + f(tl[0]) + '" y="' + f(tl[1] - 3) + '" font-size="5.6" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab[0]) + "</text>" +
-                     '<text x="' + f(br[0]) + '" y="' + f(br[1] - 3) + '" font-size="4.6" font-weight="500" fill="' + fill + '" fill-opacity="0.8" text-anchor="middle" dominant-baseline="central">' + lab[1] + "</text>";
+            var tv0 = v0 + 0.012, tv1 = v1 - 0.07, lab = k[0], fill = k[2] === R ? "#3a0612" : "#1f1f23";
+            var isKana = lab.length === 2 && lab.charCodeAt(1) > 0x3000;
+            if (isKana) { // Latin legend centred on the top face, kana small beneath it
+              var p1 = P(u + w / 2, tv0 + (tv1 - tv0) * 0.36), p2 = P(u + w / 2, tv0 + (tv1 - tv0) * 0.8);
+              out += '<text x="' + f(p1[0]) + '" y="' + f(p1[1] - 4) + '" font-size="5.8" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab[0]) + "</text>" +
+                     '<text x="' + f(p2[0]) + '" y="' + f(p2[1] - 4) + '" font-size="4" font-weight="400" fill="' + fill + '" fill-opacity="0.75" text-anchor="middle" dominant-baseline="central">' + lab[1] + "</text>";
             } else {
               var ctr = P(u + w / 2, (tv0 + tv1) / 2);
-              out += '<text x="' + f(ctr[0]) + '" y="' + f(ctr[1] - 3) + '" font-size="' + (lab.length > 2 ? 4.4 : 6) + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab) + "</text>";
+              out += '<text x="' + f(ctr[0]) + '" y="' + f(ctr[1] - 4) + '" font-size="' + (lab.length > 2 ? 4.2 : 6) + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab) + "</text>";
             }
           }
         }
         u += w;
       });
     });
-    return '<g font-family="system-ui, sans-serif" font-weight="600">' + out + "</g>";
+    return '<g font-family="system-ui, sans-serif" font-weight="500">' + out + "</g>";
   }
 
   // Forearm in a baggy hoodie sleeve, coming from the bottom edge; the hand stays inside the
@@ -528,7 +540,7 @@ chain() +
 
   // ================= build =================
   var menuTpl = document.querySelector("template[data-screen]");
-  host.innerHTML = '<div class="scene-stage">' + art1 + '<div class="scene-falls" aria-hidden="true"><i></i></div><canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + "</div>";
+  host.innerHTML = '<div class="scene-stage">' + art1 + '<div class="scene-falls" aria-hidden="true" style="left:536px;top:-84px;width:136px;height:304px"><i></i></div><div class="scene-falls slim" aria-hidden="true" style="left:988px;top:-36px;width:36px;height:250px"><i></i></div><canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + "</div>";
   var stage = host.querySelector(".scene-stage");
   var lampEl = host.querySelector(".scene-lamp");
   if (menuTpl) {
@@ -572,7 +584,7 @@ chain() +
   // Fixed pool, O(n) per frame, no allocation in the loop.
   var N = 340, drops = new Float32Array(N * 4); // x, y, speed, length
   var SPL = 56, splashes = new Float32Array(SPL * 3), splashHead = 0;
-  var WIND = 0.14, LX = 1350 - WIN.x, LY = 168 - WIN.y; // stone lantern light, canvas coords
+  var WIND = 0.14, LX = -1e4, LY = -1e4; // warm-lit drops near a light source (none outside now)
   var warm = new Float32Array(N * 3);
   var r = rnd(99);
   function seedDrop(i, anywhere) {
@@ -595,8 +607,11 @@ chain() +
       var k = dt * calm(); y += v * k; x += v * k * WIND;
       var ground = 520 + (v - 650) / 850 * 380; // far drops land on the pond, near ones on the gravel
       if (y > ground) {
-        var s = splashHead++ % SPL;
-        splashes[s * 3] = x; splashes[s * 3 + 1] = ground; splashes[s * 3 + 2] = 0;
+        // the bike covers canvas x 640..1150, y 660..896: a drop landing there is behind it
+        if (!(x > 640 && x < 1150 && ground > 660 && ground < 896)) {
+          var s = splashHead++ % SPL;
+          splashes[s * 3] = x; splashes[s * 3 + 1] = ground; splashes[s * 3 + 2] = 0;
+        }
         seedDrop(i, false);
         continue;
       }
@@ -627,32 +642,36 @@ chain() +
   }
 
   // ================= lamp pendulum =================
-  // theta'' = -(g/L) sin(theta) - c theta' + breeze + pointer spring. Semi-implicit Euler, fixed substeps.
-  var th = 0, om = 0, K = 5.8, C = 0.55, grab = null, simT = 0;
+  // Single-axis damped pendulum: theta'' = -(g/L) sin(theta) - c theta' + faint breeze.
+  // theta > 0 swings the lamp to the right (CSS rotates clockwise for positive angles, so we
+  // render -theta). Brushing past the lamp adds a small impulse from the pointer's horizontal
+  // speed; angular velocity and angle are clamped so it can never get wild. Dragging holds it
+  // on a soft spring toward the pointer, limited to the same angle.
+  var th = 0, om = 0, K = 5.8, C = 1.5, MAX_TH = 0.44, MAX_OM = 0.9, grab = null, simT = 0;
+  function clamp(v, m) { return v > m ? m : v < -m ? -m : v; }
   function lampStep(dt) {
     var steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;
     for (var n = 0; n < steps; n++) {
       simT += h;
-      var acc = -K * Math.sin(th) - C * om + calm() * (0.055 * Math.sin(simT * 2.3) + 0.02 * Math.sin(simT * 0.9 + 1.3));
-      if (grab !== null) acc += 40 * (grab - th) - 6 * om;
-      om += acc * h;
+      var acc = -K * Math.sin(th) - C * om + calm() * (0.03 * Math.sin(simT * 2.3) + 0.012 * Math.sin(simT * 0.9 + 1.3));
+      if (grab !== null) acc += 14 * (grab - th) - 3 * om;
+      om = clamp(om + acc * h, MAX_OM);
       th += om * h;
-      if (th > 0.7) { th = 0.7; om *= -0.3; } else if (th < -0.7) { th = -0.7; om *= -0.3; }
+      if (th > MAX_TH) { th = MAX_TH; om = Math.min(om, 0); } else if (th < -MAX_TH) { th = -MAX_TH; om = Math.max(om, 0); }
     }
-    lampEl.style.transform = "rotate(" + (th * 57.2958).toFixed(2) + "deg)";
+    lampEl.style.transform = "rotate(" + (-th * 57.2958).toFixed(2) + "deg)";
   }
   function toStage(e) { return [(e.clientX - tx) / scale, (e.clientY - ty) / scale]; }
   var lastP = null;
   host.addEventListener("pointermove", function (e) {
     var p = toStage(e), t = performance.now();
     if (grab !== null) {
-      grab = Math.max(-0.7, Math.min(0.7, Math.atan2(p[0] - PIVOT.x, p[1] - PIVOT.y)));
+      grab = clamp(Math.atan2(p[0] - PIVOT.x, Math.max(40, p[1] - PIVOT.y)), MAX_TH);
     } else if (lastP && running) {
-      // brushing past the lamp pushes it with the pointer's horizontal speed
       var lx = PIVOT.x + Math.sin(th) * (LAMP_LEN + 70), ly = PIVOT.y + Math.cos(th) * (LAMP_LEN + 70);
       if (Math.abs(p[0] - lx) < 70 && Math.abs(p[1] - ly) < 90) {
         var vx = (p[0] - lastP[0]) / Math.max(8, t - lastP[2]); // stage units per ms
-        om += Math.max(-1.5, Math.min(1.5, vx * 0.9));
+        om = clamp(om + clamp(vx, 3) * 0.12, MAX_OM);
       }
     }
     lastP = [p[0], p[1], t];
@@ -661,7 +680,7 @@ chain() +
     if (!running) return;
     e.preventDefault();
     var p = toStage(e);
-    grab = Math.atan2(p[0] - PIVOT.x, p[1] - PIVOT.y);
+    grab = clamp(Math.atan2(p[0] - PIVOT.x, Math.max(40, p[1] - PIVOT.y)), MAX_TH);
     host.setPointerCapture(e.pointerId);
     host.classList.add("grabbing");
   });

@@ -406,11 +406,11 @@ body.cafe::before { content: none; }
 .scene-art { position: absolute; left: 0; top: -300px; width: 1600px; height: 1200px; pointer-events: none; }
 .scene-rain { position: absolute; left: 160px; top: -300px; width: 1280px; height: 905px; pointer-events: none; }
 /* the cascade: a striped layer sliding down inside a tapered clip (compositor-only transform) */
-.scene-falls { position: absolute; left: 606px; top: 128px; width: 68px; height: 96px; overflow: hidden; pointer-events: none;
-  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+.scene-falls { position: absolute; overflow: hidden; pointer-events: none;
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
   background: linear-gradient(90deg, rgba(214,240,238,.55), rgba(240,252,250,.85) 30%, rgba(190,230,226,.6) 55%, rgba(240,252,250,.8) 78%, rgba(200,234,230,.5)); }
-.scene-falls i { position: absolute; left: 0; right: 0; top: -96px; height: 192px; will-change: transform;
+.scene-falls i { position: absolute; left: 0; right: 0; top: -96px; height: calc(100% + 96px); will-change: transform;
   background: repeating-linear-gradient(180deg, rgba(255,255,255,0) 0, rgba(255,255,255,.45) 12px, rgba(255,255,255,0) 24px, rgba(255,255,255,0) 32px),
               repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 4px, rgba(255,255,255,.4) 4px 5px, rgba(255,255,255,0) 5px 9px, rgba(120,190,186,.25) 9px 11px, rgba(255,255,255,0) 11px 13px);
   animation: falls 0.9s linear infinite; }
@@ -448,10 +448,11 @@ body.cafe::before { content: none; }
 .ui-bar i:nth-child(3) { background: #5aa469; }
 .ui-bar span { margin-left: 10px; font-size: 12px; color: #8c8a93; }
 .ui-body { flex: 1; display: flex; flex-direction: column; padding: 14px 22px 12px; min-height: 0; }
-.ui-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.ui-name { margin: 0; font: 700 25px/1.1 var(--sans); letter-spacing: -0.02em; color: #f4ece2; }
+.ui-head { display: flex; align-items: center; gap: 14px; }
+.ui-head > div:first-child { flex: 1; min-width: 0; }
+.ui-name { margin: 0; font: 700 23px/1.1 var(--sans); white-space: nowrap; letter-spacing: -0.02em; color: #f4ece2; }
 .ui-role { margin: 4px 0 0; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #f0885f; }
-.ui-avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 2px #3a3a42; transition: box-shadow 0.15s, transform 0.15s; background: #2a2a31; }
+.ui-avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 2px #3a3a42; transition: box-shadow 0.15s, transform 0.15s; background: #2a2a31; }
 .ui-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ui-avatar:hover, .ui-avatar:focus-visible { box-shadow: 0 0 0 2px #f0885f; transform: scale(1.04); outline: none; }
 .ui-heading { margin: 12px 0 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #8ec5c0; display: flex; align-items: center; gap: 10px; }
@@ -464,7 +465,7 @@ body.cafe::before { content: none; }
 }
 .ui-thumb { width: 64px; height: 40px; border-radius: 5px; overflow: hidden; background: #121217; box-shadow: 0 0 0 1px #3a3a44; }
 .ui-thumb img, .ui-thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ui-hint { position: absolute; margin: 0; right: 0; top: 0; font: 11px/1 var(--mono); color: #6f6c76; }
+.ui-hint { margin: auto 0 0; padding-top: 8px; text-align: center; font: 11px/1.4 var(--mono); color: #6f6c76; }
 .ui-hint kbd { font: inherit; color: #b8b4bd; border: 1px solid #3a3a44; border-radius: 3px; padding: 1px 4px; margin: 0 1px; }
 .ui-projects b { font: 600 19px/1.2 var(--sans); }
 .ui-tag { font-size: 12px; color: #9a97a0; }
@@ -473,9 +474,9 @@ body.cafe::before { content: none; }
 .ui-projects a.is-selected, .ui-projects a:focus-visible { background: #2d3536; border-color: #8ec5c0; outline: none; transform: translateX(2px); }
 .ui-projects a.is-selected .ui-tag, .ui-projects a:focus-visible .ui-tag { color: #e8d48a; }
 .ui-projects a.is-selected .ui-tag::after, .ui-projects a:focus-visible .ui-tag::after { opacity: 1; }
-.ui-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; padding-top: 8px; }
-.ui-links a, .ui-links button { color: #b8b4bd; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-.ui-links a:hover, .ui-links button:hover { color: #fff; }
+.ui-links { display: flex; flex-wrap: nowrap; gap: 5px; font: 500 11.5px/1 var(--mono); }
+.ui-links a, .ui-links button { color: #f4ece2; text-decoration: none; background: #2a2a31; border: 1px solid #44444e; border-radius: 6px; padding: 6px 8px; font: inherit; white-space: nowrap; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.ui-links a:hover, .ui-links button:hover { border-color: #f0885f; color: #fff; background: #33282a; }
 .screen-ui a:focus-visible, .screen-ui button:focus-visible { outline: 2px solid #f0885f; outline-offset: 2px; }
 
 /* Project overlay: full screen paper over the café, same document so the rain keeps playing */
