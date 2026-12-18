@@ -52,7 +52,7 @@ a:focus-visible, button:focus-visible {
 /* Header */
 .site-header {
   border-bottom: 1px solid var(--line);
-  background: rgba(246, 245, 241, 0.78); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  background: rgba(246, 245, 241, 0.94);
   position: sticky; top: 0; z-index: 5;
 }
 .site-header .wrap {
@@ -78,7 +78,7 @@ a:focus-visible, button:focus-visible {
 .ext { font-size: 0.85em; margin-left: 1px; opacity: 0.55; }
 a:hover .ext { opacity: 1; }
 .nav-btn {
-  font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; white-space: nowrap;
+  font: 550 14px/1.4 var(--sans); cursor: pointer; white-space: nowrap; -webkit-font-smoothing: antialiased;
   padding: 6px 12px; border-radius: 8px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
   transition: background 0.15s, color 0.15s;
 }
