@@ -12,24 +12,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="../../assets/css/site.css?v=11">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=12">
 </head>
-<body>
+<body class="has-scene project">
+  <div class="scene" data-scene data-scene-peek></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header">
     <div class="wrap">
       <div class="header-left">
         <a class="header-back" href="../../#projects">&larr; All projects</a>
-        <a class="brand" href="../../#about">Carl-Mikael Bergbom</a>
+        <a class="brand" href="../../">Carl-Mikael Bergbom</a>
       </div>
       <nav class="nav" aria-label="Main">
         <a href="../../cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <button type="button" class="nav-btn" data-copy="calle.bergbom@gmail.com">Copy email</button>
+        <button type="button" class="nav-btn rain-toggle" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain sound</button>
+        <button type="button" class="nav-btn hide-sm" data-copy="calle.bergbom@gmail.com">Copy email</button>
       </nav>
     </div>
   </header>
 
+  <div class="paper">
   <main id="main">
     <div class="wrap-text">
       <div class="page-head">
@@ -90,8 +93,8 @@
       </article>
 
       <nav class="next" aria-label="More projects">
-        <a href="../engine/"><span>Previous project</span>Min-E</a>
-        <a class="right" href="../sunbound/"><span>Next project</span>Sunbound</a>
+        <a href="../engine/"><span>Previous:</span>Min-E</a>
+        <a class="right" href="../sunbound/"><span>Next:</span>Sunbound</a>
       </nav>
     </div>
   </main>
@@ -106,7 +109,9 @@
       </nav>
     </div>
   </footer>
-  <script src="../../assets/js/lightbox.js?v=11" defer></script>
-  <script src="../../assets/js/site.js?v=11" defer></script>
+  </div>
+  <script src="../../assets/js/lightbox.js?v=12" defer></script>
+  <script src="../../assets/js/site.js?v=12" defer></script>
+  <script src="../../assets/js/scene.js?v=1" defer></script>
 </body>
 </html>
