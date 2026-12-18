@@ -343,37 +343,15 @@ button.btn { font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; 
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Background: soft, slowly drifting colour blobs */
-body::before, body::after {
-  content: ""; position: fixed; z-index: -1; pointer-events: none;
-  border-radius: 50%; filter: blur(70px); opacity: 0.55; will-change: transform;
-}
+
+
+/* Background: static, low-contrast geometry in two corners */
 body::before {
-  width: 640px; height: 520px; top: -160px; right: -140px;
-  background: radial-gradient(circle at 40% 40%, #ffb08a, #f6c97a 55%, transparent 72%);
-  border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%;
-  animation: blob-a 26s ease-in-out infinite alternate;
-}
-body::after {
-  width: 560px; height: 560px; bottom: -220px; left: -180px;
-  background: radial-gradient(circle at 60% 50%, #a9b8ff, #c7a8f5 55%, transparent 72%);
-  border-radius: 41% 59% 38% 62% / 57% 43% 57% 43%;
-  animation: blob-b 32s ease-in-out infinite alternate;
-}
-.blob-mid {
-  position: fixed; z-index: -1; pointer-events: none; top: 38%; left: 46%;
-  width: 380px; height: 320px; border-radius: 63% 37% 54% 46% / 41% 59% 41% 59%;
-  background: radial-gradient(circle, #9fe3c8, transparent 70%);
-  filter: blur(60px); opacity: 0.45; animation: blob-c 38s ease-in-out infinite alternate;
-}
-@keyframes blob-a { to { transform: translate(-90px, 70px) rotate(25deg) scale(1.08); } }
-@keyframes blob-b { to { transform: translate(110px, -80px) rotate(-20deg) scale(1.1); } }
-@keyframes blob-c { to { transform: translate(-120px, 60px) rotate(30deg) scale(0.92); } }
-@media (prefers-reduced-motion: reduce) {
-  body::before, body::after, .blob-mid { animation: none; }
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E%3Cpolygon points=%22260,0 600,0 600,340%22 fill=%22%23d9481c%22 fill-opacity=%220.05%22/%3E%3Cpolygon points=%2290,0 600,0 600,510%22 fill=%22none%22 stroke=%22%2317171a%22 stroke-opacity=%220.1%22/%3E%3Cpolygon points=%22330,120 470,90 420,230%22 fill=%22%2317171a%22 fill-opacity=%220.04%22/%3E%3C/svg%3E") right top / min(46vw, 620px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E%3Cpolygon points=%220,320 280,600 0,600%22 fill=%22%2317171a%22 fill-opacity=%220.04%22/%3E%3Cpolygon points=%220,120 480,600 0,600%22 fill=%22none%22 stroke=%22%2317171a%22 stroke-opacity=%220.1%22/%3E%3Cpolygon points=%2270,420 190,380 150,500%22 fill=%22%23d9481c%22 fill-opacity=%220.06%22/%3E%3C/svg%3E") left bottom / min(40vw, 540px) no-repeat;
 }
 @media (max-width: 640px) {
-  body::before { width: 360px; height: 320px; }
-  body::after { width: 340px; height: 340px; }
-  .blob-mid { display: none; }
+  body::before { background-size: 70vw, 60vw; opacity: 0.7; }
 }
