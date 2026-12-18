@@ -551,3 +551,29 @@ body.project main { animation: pagein 0.35s ease-out; }
 .rain-toggle[data-motion-toggle] .bar { opacity: 1; }
 .rain-toggle[data-motion-toggle][aria-pressed="true"] .play { display: none; }
 .rain-toggle[data-motion-toggle][aria-pressed="false"] .bar { display: none; }
+
+/* ===== Project pages and the overlay share the monitor's dark theme ===== */
+body.project, .project-overlay {
+  --bg: #19191d; --surface: #222228; --ink: #f4ece2; --ink-2: #c9c4bc; --muted: #9a97a0;
+  --line: #34343c; --accent: #f0885f; --accent-ink: #f0885f; --dark: #121217; --dark-2: #1b1b20;
+  color-scheme: dark;
+}
+body.project { background-color: var(--bg); color: var(--ink); }
+body.project::before { display: none; }
+body.project .site-header, .project-overlay .site-header { background: rgba(25, 25, 29, 0.94); border-bottom-color: var(--line); }
+body.project .header-back:hover, .project-overlay button.header-back:hover,
+body.project .nav-btn:hover, .project-overlay .nav-btn:hover,
+body.project .btn-ghost:hover, .project-overlay .btn-ghost:hover { background: var(--ink); color: var(--bg); }
+body.project .nav-btn, .project-overlay .nav-btn { border-color: #4a4a54; }
+body.project .btn-primary, .project-overlay .btn-primary { color: var(--bg); }
+body.project .article code, .project-overlay .article code { background: #2c2c34; color: #e8d48a; }
+body.project h1, .project-overlay h1 { color: var(--ink); }
+body.project .highlights h2, .project-overlay .highlights h2,
+body.project .eyebrow, .project-overlay .eyebrow { color: #8ec5c0; }
+body.project a:focus-visible, .project-overlay a:focus-visible,
+body.project button:focus-visible, .project-overlay button:focus-visible { outline-color: var(--accent); }
+/* prev / next on the dark theme */
+body.project .next a, .project-overlay .next a { border-color: #4a4a54; color: var(--ink); background: var(--surface); }
+body.project .next a:hover, .project-overlay .next a:hover { border-color: #8ec5c0; background: #2d3536; color: var(--ink); }
+body.project .next a span, .project-overlay .next a span { color: #8ec5c0; }
+body.project .next a:hover span, .project-overlay .next a:hover span { color: #e8d48a; }
