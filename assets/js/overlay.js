@@ -19,7 +19,7 @@
       '<div class="header-left"><button type="button" class="header-back" data-close>&larr; Back to the café</button></div>' +
       '<nav class="nav" aria-label="Main">' +
         '<a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>' +
-        '<button type="button" class="nav-btn rain-btn" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain</button>' +
+        '<button type="button" class="nav-btn rain-btn" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="rain-label">Rain: off</span></button>' +
         '<button type="button" class="nav-btn" data-copy="calle.bergbom@gmail.com">Copy email</button>' +
       "</nav></div></header>" +
     '<div class="overlay-body"></div>';

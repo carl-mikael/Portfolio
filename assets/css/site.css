@@ -578,3 +578,5 @@ body.project .next a, .project-overlay .next a { border-color: #4a4a54; color: v
 body.project .next a:hover, .project-overlay .next a:hover { border-color: #8ec5c0; background: #2d3536; color: var(--ink); }
 body.project .next a span, .project-overlay .next a span { color: #8ec5c0; }
 body.project .next a:hover span, .project-overlay .next a:hover span { color: #e8d48a; }
+/* rain sound playing: make the state obvious */
+[data-rain-toggle][aria-pressed="true"] { background: #f0885f; border-color: #f0885f; color: #19191d; }
