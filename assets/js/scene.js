@@ -18,6 +18,11 @@
   var SCREEN = { x: 270, y: 290, w: 576, h: 340 };           // monitor display
   var PIVOT = { x: 1110, y: -300 }, LAMP_LEN = 330;          // lamp hangs from here
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Reduced motion keeps the ambient scene (slow rain, gentle sway) but drops zoom transitions.
+  // The visible motion switch is the hard off.
+  var motionOff = false;
+  try { motionOff = localStorage.getItem("cafe-motion") === "off"; } catch (e) {}
+  function calm() { return reduce.matches ? 0.55 : 1; }
 
   function rnd(seed) { // deterministic PRNG so the drawing is the same on every load
     var s = seed >>> 0;
@@ -27,78 +32,6 @@
   function pts(list) { return list.map(function (p) { return f(p[0]) + "," + f(p[1]); }).join(" "); }
 
   // ================= outside: Japanese garden =================
-  function ridge(seed, y0, amp, step, color) {
-    var r = rnd(seed), d = "M100 700 L100 " + y0;
-    for (var x = 100; x <= 1500; x += step) d += " L" + x + " " + f(y0 - r() * amp - Math.sin(x / 210 + seed) * amp * 0.6);
-    return '<path d="' + d + ' L1500 700 Z" fill="' + color + '"/>';
-  }
-  function forest(seed, yBase, hMin, hMax, color, density) {
-    var r = rnd(seed), out = "";
-    for (var x = 110; x < 1500; x += density * (0.6 + r() * 0.8)) {
-      var h = hMin + r() * (hMax - hMin), w = h * (0.3 + r() * 0.08), y = yBase + r() * 10, d = "M" + f(x) + " " + f(y - h);
-      for (var t = 1; t <= 5; t++) d += " L" + f(x + w * t / 5) + " " + f(y - h + h * t / 5) + " L" + f(x + w * t / 5 * 0.45) + " " + f(y - h + h * t / 5 - h / 20);
-      for (var t2 = 5; t2 >= 1; t2--) d += " L" + f(x - w * t2 / 5 * 0.45) + " " + f(y - h + h * t2 / 5 - h / 20) + " L" + f(x - w * t2 / 5) + " " + f(y - h + h * t2 / 5);
-      out += '<path d="' + d + 'Z"/>';
-    }
-    return '<g fill="' + color + '">' + out + "</g>";
-  }
-  function cloudPine(x, y, s) { // niwaki: a twisting trunk with flat cloud-pruned pads
-    var pads = [[0, -150, 70], [-60, -105, 55], [55, -95, 60], [-20, -55, 48], [70, -40, 40]], out = "";
-    out += '<path d="M' + x + " " + y + " C" + (x + 20 * s) + " " + (y - 60 * s) + " " + (x - 30 * s) + " " + (y - 90 * s) + " " + x + " " + (y - 150 * s) +
-      '" stroke="#3b2a20" stroke-width="' + 14 * s + '" fill="none" stroke-linecap="round"/>';
-    pads.forEach(function (p) {
-      out += '<path d="M' + f(x + p[0] * s) + " " + f(y + p[1] * s) + " L" + f(x + p[0] * s * 0.5) + " " + f(y + (p[1] + 30) * s) + '" stroke="#3b2a20" stroke-width="' + 6 * s + '"/>';
-    });
-    pads.forEach(function (p) {
-      var cx = x + p[0] * s, cy = y + p[1] * s, rx = p[2] * s;
-      out += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(rx * 0.38) + '" fill="#24492f"/>' +
-             '<ellipse cx="' + f(cx - rx * 0.1) + '" cy="' + f(cy - rx * 0.12) + '" rx="' + f(rx * 0.78) + '" ry="' + f(rx * 0.22) + '" fill="#356b3f"/>';
-    });
-    return out;
-  }
-  function maple(x, y) { // Japanese maple: dark trunk, clusters of red and orange leaves
-    var r = rnd(31), out = '<path d="M' + x + " " + y + " C" + (x - 10) + " " + (y - 80) + " " + (x + 30) + " " + (y - 120) + " " + (x + 10) + " " + (y - 190) +
-      " M" + (x + 5) + " " + (y - 110) + " C" + (x - 40) + " " + (y - 140) + " " + (x - 80) + " " + (y - 150) + " " + (x - 110) + " " + (y - 170) +
-      '" stroke="#2f1d17" stroke-width="10" fill="none" stroke-linecap="round"/>';
-    var cols = ["#b8321f", "#d4512a", "#e2763a", "#9f2a1d", "#e89a4a"];
-    for (var i = 0; i < 46; i++) {
-      var a = r() * Math.PI * 2, d = Math.sqrt(r()), cx = x - 20 + Math.cos(a) * d * 160, cy = y - 190 + Math.sin(a) * d * 70;
-      out += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(16 + r() * 22) + '" fill="' + cols[(r() * cols.length) | 0] + '" opacity="0.92"/>';
-    }
-    return out;
-  }
-  function mossBank() {
-    var r = rnd(5), out = "", greens = ["#4f8f2a", "#62a632", "#78bb3c", "#8fcf48"];
-    [[250, 510, 80, 28], [430, 518, 50, 18], [1290, 506, 95, 30], [1440, 512, 60, 24], [700, 520, 44, 15]].forEach(function (k) {
-      out += '<ellipse cx="' + k[0] + '" cy="' + k[1] + '" rx="' + k[2] + '" ry="' + k[3] + '" fill="#5d625c"/>' +
-             '<ellipse cx="' + (k[0] - k[2] * 0.08) + '" cy="' + (k[1] - k[3] * 0.45) + '" rx="' + k[2] * 0.88 + '" ry="' + k[3] * 0.62 + '" fill="#5aa032"/>' +
-             '<ellipse cx="' + (k[0] - k[2] * 0.25) + '" cy="' + (k[1] - k[3] * 0.7) + '" rx="' + k[2] * 0.45 + '" ry="' + k[3] * 0.28 + '" fill="#9ad452" opacity="0.85"/>';
-    });
-    for (var i = 0; i < 110; i++) { // soft moss mounds along the shore
-      var x = 160 + r() * 1280, y = 500 + r() * 30, s = 8 + r() * 18;
-      out += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(s * 1.7) + '" ry="' + f(s * 0.62) + '" fill="' + greens[(r() * 4) | 0] + '"/>';
-    }
-    for (var j = 0; j < 40; j++) {
-      var hx = 160 + r() * 1280, hy = 495 + r() * 28;
-      out += '<ellipse cx="' + f(hx) + '" cy="' + f(hy) + '" rx="' + f(6 + r() * 10) + '" ry="' + f(2 + r() * 2) + '" fill="#b4e46a" opacity="0.55"/>';
-    }
-    return out;
-  }
-  function pond() {
-    var r = rnd(17), out = '<rect x="160" y="428" width="1280" height="80" fill="url(#pond)"/>';
-    for (var i = 0; i < 60; i++) { // pebbles seen through clear water
-      out += '<ellipse cx="' + f(160 + r() * 1280) + '" cy="' + f(452 + r() * 50) + '" rx="' + f(4 + r() * 9) + '" ry="' + f(2 + r() * 3) + '" fill="' + (r() < 0.5 ? "#7fae9f" : "#5b8c80") + '" opacity="0.55"/>';
-    }
-    out += '<g opacity="0.4" filter="url(#blur6)"><g transform="translate(0 856) scale(1 -1)">' + forest(34, 428, 50, 120, "#1f3b2a", 22) + "</g></g>";
-    out += '<g stroke="#d9f1ec" stroke-width="1.3" opacity="0.4"><line x1="900" y1="444" x2="1100" y2="444"/><line x1="1150" y1="462" x2="1400" y2="462"/><line x1="200" y1="450" x2="460" y2="450"/><line x1="980" y1="482" x2="1240" y2="482"/></g>';
-    [[960, 470, 18], [1010, 488, 13], [1180, 452, 15], [1220, 476, 11]].forEach(function (l) { // lily pads
-      out += '<path d="M' + l[0] + " " + l[1] + " m" + l[2] + " 0 a" + l[2] + " " + f(l[2] * 0.35) + " 0 1 1 -3 -" + f(l[2] * 0.2) + " L" + l[0] + " " + l[1] + ' Z" fill="#4f9a3a"/>';
-    });
-    // two koi
-    out += '<g opacity="0.9"><path d="M1080 466 c10 -6 26 -6 34 0 c-8 6 -24 6 -34 0 z M1080 466 l-8 -5 v10 z" fill="#f07a2a"/><circle cx="1100" cy="465" r="3" fill="#fff4e8"/>' +
-           '<path d="M1300 490 c-10 -5 -24 -5 -32 0 c8 5 22 5 32 0 z M1300 490 l8 -5 v10 z" fill="#f4efe6"/><circle cx="1282" cy="489" r="3.5" fill="#e0452a"/></g>';
-    return out;
-  }
   function toro(x, y) { // stone lantern with a lit fire box
     return '<g>' +
       '<rect x="' + (x - 34) + '" y="' + (y - 14) + '" width="68" height="14" rx="3" fill="#7d8079"/>' +
@@ -111,14 +44,140 @@
       '<circle cx="' + x + '" cy="' + (y - 170) + '" r="9" fill="#7d8079"/>' +
       "</g>";
   }
+
+  // Close-up moss garden: mossy boulders, a small cascade into a clear koi pond, stone lantern.
+  // Smooth organic outline through n jittered points (Catmull-Rom to cubic Bezier).
+  function blob(cx, cy, rx, ry, seed, n, jit, flat) {
+    var r = rnd(seed), p = [];
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, k = 1 + (r() - 0.5) * jit;
+      var y = cy + Math.sin(a) * ry * k;
+      if (flat !== undefined) y = Math.min(y, cy + ry * flat);
+      p.push([cx + Math.cos(a) * rx * k, y]);
+    }
+    var d = "M" + f(p[0][0]) + " " + f(p[0][1]);
+    for (var j = 0; j < n; j++) {
+      var p0 = p[(j - 1 + n) % n], p1 = p[j], p2 = p[(j + 1) % n], p3 = p[(j + 2) % n];
+      d += " C" + f(p1[0] + (p2[0] - p0[0]) / 6) + " " + f(p1[1] + (p2[1] - p0[1]) / 6) + " " +
+           f(p2[0] - (p3[0] - p1[0]) / 6) + " " + f(p2[1] - (p3[1] - p1[1]) / 6) + " " + f(p2[0]) + " " + f(p2[1]);
+    }
+    return d + "Z";
+  }
+  function leaf(x, y, size, rot, color) { // Japanese maple: seven slender pointed lobes from one point
+    var d = "", base = (rot - 90) * Math.PI / 180;
+    for (var i = -3; i <= 3; i++) {
+      var a = base + i * 0.44, L = size * (1 - Math.abs(i) * 0.12), w = 0.42;
+      var tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L;
+      d += "M" + f(x) + " " + f(y) + " Q" + f(x + Math.cos(a - w) * L * 0.55) + " " + f(y + Math.sin(a - w) * L * 0.55) + " " + f(tx) + " " + f(ty) +
+           " Q" + f(x + Math.cos(a + w) * L * 0.55) + " " + f(y + Math.sin(a + w) * L * 0.55) + " " + f(x) + " " + f(y) + "Z";
+    }
+    return '<path d="' + d + '" fill="' + color + '"/><circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(size * 0.22) + '" fill="' + color + '"/>';
+  }
+  function mapleBranch(seed, x0, y0, x1, y1, n) { // a branch reaching in from the top edge
+    var r = rnd(seed), mx = (x0 + x1) / 2, my = Math.max(y0, y1) + 40;
+    var out = '<path d="M' + x0 + " " + y0 + " Q" + f(mx) + " " + f(my) + " " + x1 + " " + y1 + '" stroke="#24160f" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    var cols = ["#4e8a22", "#6aa52c", "#82bb38", "#97cb47", "#5d9a28"];
+    for (var i = 0; i < n; i++) {
+      var t = r(), it = 1 - t;
+      var bx = it * it * x0 + 2 * it * t * mx + t * t * x1, by = it * it * y0 + 2 * it * t * my + t * t * y1;
+      var lx = bx + (r() - 0.5) * 70, ly = by + 4 + r() * 42;
+      out += leaf(lx, ly, 15 + r() * 10, (r() - 0.5) * 80 + 180, cols[(r() * cols.length) | 0]);
+    }
+    return out;
+  }
+  function boulder(cx, cy, rx, ry, seed) { // grey stone mostly covered by a cushion of moss
+    var stone = blob(cx, cy, rx, ry, seed, 9, 0.25, 0.55), moss = blob(cx, cy - ry * 0.06, rx * 1.04, ry * 0.94, seed + 7, 10, 0.18);
+    return '<ellipse cx="' + cx + '" cy="' + f(cy + ry * 0.55) + '" rx="' + f(rx * 1.05) + '" ry="' + f(ry * 0.22) + '" fill="#13240e" opacity="0.5" filter="url(#blur6)"/>' +
+           '<path d="' + stone + '" fill="url(#stone)"/>' +
+           '<path d="' + moss + '" fill="url(#mosscap)" filter="url(#mossy)"/>';
+  }
+  function fern(x, y, len, ang, flip, seed) { // a fern frond arching out of the moss
+    var r = rnd(seed), out = "", a = ang * Math.PI / 180, cx = x, cy = y, d = "M" + x + " " + y;
+    for (var i = 0; i < 16; i++) {
+      var t = i / 15, seg = len / 15;
+      a += 0.07 * flip;
+      cx += Math.cos(a) * seg; cy += Math.sin(a) * seg;
+      d += " L" + f(cx) + " " + f(cy);
+      var pl = (1 - t * 0.85) * len * 0.22;
+      [1, -1].forEach(function (s) {
+        var pa = a + s * 1.15;
+        out += '<path d="M' + f(cx) + " " + f(cy) + " q" + f(Math.cos(pa - s * 0.3) * pl * 0.6) + " " + f(Math.sin(pa - s * 0.3) * pl * 0.6) + " " + f(Math.cos(pa) * pl) + " " + f(Math.sin(pa) * pl) + '"/>';
+      });
+    }
+    return '<g stroke="' + (r() < 0.5 ? "#6fae34" : "#7dbb3c") + '" stroke-width="3" stroke-linecap="round" fill="none"><path d="' + d + '" stroke-width="2"/>' + out + "</g>";
+  }
+  function koi(x, y, s, rot, body, spot) {
+    return '<g transform="translate(' + x + " " + y + ") rotate(" + rot + ") scale(" + s + ')">' +
+      '<path d="M-22 0 C-12 -8 10 -8 20 0 C10 8 -12 8 -22 0Z" fill="' + body + '"/>' +
+      '<path d="M-20 0 L-32 -7 L-29 0 L-32 7Z" fill="' + body + '" opacity="0.85"/>' +
+      '<path d="M2 -5 l-6 -7 l-2 6z M2 5 l-6 7 l-2 -6z" fill="' + body + '" opacity="0.7"/>' +
+      (spot ? '<ellipse cx="6" cy="-1" rx="6" ry="3.5" fill="' + spot + '"/>' : "") + "</g>";
+  }
+  function bambooSpout(x, y) { // kakei: bamboo pipe pouring into a stone basin (tsukubai)
+    return '<g>' +
+      '<rect x="' + (x - 70) + '" y="' + (y - 8) + '" width="120" height="14" rx="7" fill="#9aa34a"/>' +
+      '<rect x="' + (x - 70) + '" y="' + (y - 8) + '" width="120" height="4" rx="2" fill="#c9cf7a" opacity="0.7"/>' +
+      '<rect x="' + (x + 2) + '" y="' + (y - 9) + '" width="4" height="16" fill="#6f7a2e"/>' +
+      '<path d="M' + (x + 50) + " " + y + " C" + (x + 60) + " " + (y + 6) + " " + (x + 58) + " " + (y + 30) + " " + (x + 56) + " " + (y + 58) + '" stroke="#d8f0f4" stroke-width="3" fill="none" opacity="0.8"/>' +
+      '<path d="' + blob(x + 56, y + 76, 48, 22, 61, 8, 0.15) + '" fill="url(#stone)"/>' +
+      '<ellipse cx="' + (x + 56) + '" cy="' + (y + 68) + '" rx="32" ry="8" fill="#4f9a95"/>' +
+      '<ellipse cx="' + (x + 56) + '" cy="' + (y + 67) + '" rx="20" ry="3.5" fill="#c6ecea" opacity="0.6"/>' +
+      '<path d="' + blob(x + 40, y + 92, 60, 14, 62, 9, 0.3) + '" fill="url(#mosscap)" filter="url(#mossy)"/>' +
+      "</g>";
+  }
+  function pond() { // clear water: light from above at the far edge, pebbles and koi visible below
+    var r = rnd(17), out = '<path d="M160 214 C360 200 520 226 700 216 C900 204 1150 222 1440 208 L1440 486 L160 486Z" fill="url(#water)"/>';
+    for (var i = 0; i < 120; i++) { // pebbles on the bottom, fainter with depth
+      var py = 236 + r() * 240, sz = 3 + r() * 9 * (0.5 + (py - 236) / 240);
+      out += '<ellipse cx="' + f(160 + r() * 1280) + '" cy="' + f(py) + '" rx="' + f(sz) + '" ry="' + f(sz * 0.45) + '" fill="' + (r() < 0.5 ? "#9fc3b0" : "#6f9a88") + '" opacity="' + f(0.25 + r() * 0.3) + '"/>';
+    }
+    out += koi(960, 300, 1.1, 8, "#f07a2a", "#fff2e0") + koi(1250, 400, 1.3, 172, "#f6f1e8", "#e0452a") +
+           koi(1395, 330, 1, -160, "#f2b23a", null) + koi(420, 250, 0.8, -6, "#f07a2a", "#f6f1e8");
+    // reflections of the bank and boulders, and the lantern's warm streak
+    out += '<g filter="url(#blur6)" opacity="0.45"><ellipse cx="380" cy="232" rx="200" ry="16" fill="#2c5a1c"/><ellipse cx="1060" cy="228" rx="160" ry="14" fill="#2c5a1c"/>' +
+           '<rect x="1328" y="300" width="44" height="120" fill="#ffd08a" opacity="0.5"/></g>';
+    out += '<g stroke="#eafffb" stroke-width="1.3" fill="none" opacity="0.5"><path d="M760 236 q70 -5 140 0"/><path d="M1120 260 q90 -5 180 0"/><path d="M240 300 q60 -4 120 0"/><path d="M880 360 q80 -5 160 0"/></g>';
+    out += '<g fill="#4f9a33"><path d="M880 246 a18 7 0 1 0 1 0 l-2 7z"/><path d="M1180 236 a14 5.5 0 1 0 1 0z"/><path d="M300 274 a16 6 0 1 0 1 0z"/></g>';
+    // foam where the cascade lands
+    out += '<g filter="url(#blur3)"><ellipse cx="640" cy="222" rx="56" ry="9" fill="#f2fbfa" opacity="0.8"/></g>';
+    return out;
+  }
+  function garden() {
+    var r = rnd(9), bokeh = "";
+    for (var i = 0; i < 70; i++) {
+      var hi = r() < 0.3;
+      bokeh += '<circle cx="' + f(160 + r() * 1280) + '" cy="' + f(-300 + r() * 420) + '" r="' + f(12 + r() * 34) + '" fill="' + (hi ? "#b6d96a" : (r() < 0.5 ? "#2f5a23" : "#1d3a18")) + '" opacity="' + (hi ? 0.35 : 0.8) + '"/>';
+    }
+    return '<rect x="160" y="-300" width="1280" height="905" fill="url(#foliage)"/>' +
+      '<g filter="url(#blur6)">' + bokeh + "</g>" +
+      '<rect x="160" y="0" width="1280" height="150" fill="url(#mist)" filter="url(#blur6)"/>' +
+      // moss slope behind the pond
+      '<path d="M160 70 C320 30 480 80 620 60 C800 34 960 70 1120 50 C1260 34 1360 60 1440 48 L1440 230 L160 230Z" fill="url(#mossbank)" filter="url(#mossy)"/>' +
+      fern(170, 120, 120, -60, 1, 2) + fern(1000, 110, 110, -120, -1, 3) + fern(1430, 150, 120, -120, -1, 4) +
+      boulder(330, 150, 130, 70, 21) + boulder(1060, 150, 110, 60, 22) + boulder(860, 196, 70, 30, 23) +
+      // cascade lip: two stones with the water between them (the falling water itself is an animated layer)
+      boulder(560, 130, 70, 52, 24) + boulder(720, 124, 66, 50, 25) +
+      pond() +
+      // island with the stone lantern
+      '<path d="' + blob(1350, 300, 92, 26, 31, 9, 0.25) + '" fill="url(#mosscap)" filter="url(#mossy)"/>' +
+      toro(1350, 300) +
+      '<circle cx="1350" cy="168" r="130" fill="url(#lanternglow)"/>' +
+      boulder(200, 300, 70, 34, 26) +
+      bambooSpout(150, 300) +
+      // near bank between the water and the gravel pad
+      '<path d="M160 470 C420 456 700 482 960 466 C1180 452 1320 474 1440 462 L1440 500 L160 500Z" fill="url(#mosscap)" filter="url(#mossy)"/>' +
+      fern(1430, 478, 90, -130, -1, 5) +
+      mapleBranch(41, 150, -60, 560, 20, 60) + mapleBranch(52, 1450, -40, 1060, 10, 60) +
+      mapleBranch(43, 150, -280, 640, -170, 70) + mapleBranch(54, 1450, -270, 940, -160, 70);
+  }
   function rakedGravel() {
-    var out = '<path d="M160 530 C420 522 1120 522 1440 530 L1440 605 L160 605 Z" fill="url(#gravel)"/>';
-    for (var i = 0; i < 9; i++) {
-      var y = 540 + i * 7.5;
+    var out = '<path d="M160 492 C420 484 1120 484 1440 492 L1440 605 L160 605 Z" fill="url(#gravel)"/>';
+    for (var i = 0; i < 14; i++) {
+      var y = 500 + i * 7.5;
       out += '<path d="M160 ' + y + " C500 " + (y - 6) + " 1100 " + (y - 6) + " 1440 " + y + '" stroke="#cfcbc0" stroke-width="1.6" fill="none" opacity="0.55"/>' +
              '<path d="M160 ' + (y + 2.5) + " C500 " + (y - 3.5) + " 1100 " + (y - 3.5) + " 1440 " + (y + 2.5) + '" stroke="#7d7a72" stroke-width="1.2" fill="none" opacity="0.5"/>';
     }
-    [[900, 536, 30], [835, 529, 22], [790, 524, 18]].forEach(function (s) { // stepping stones toward the pond
+    [[760, 500, 30], [700, 494, 22]].forEach(function (s) { // stepping stones toward the water
       out += '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + s[2] + '" ry="' + f(s[2] * 0.28) + '" fill="#8d8b84"/>';
     });
     return out;
@@ -212,10 +271,19 @@
 '<svg class="scene-art" viewBox="0 -300 1600 1200" width="1600" height="1200" aria-hidden="true" focusable="false">' +
 '<defs>' +
   '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c120c"/><stop offset="1" stop-color="#3a2519"/></linearGradient>' +
-  '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2426"/><stop offset="0.55" stop-color="#475a57"/><stop offset="0.8" stop-color="#7f938b"/><stop offset="1" stop-color="#93a297"/></linearGradient>' +
+  '<linearGradient id="foliage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a10"/><stop offset="0.55" stop-color="#1f3b1c"/><stop offset="1" stop-color="#2f5a24"/></linearGradient>' +
+  '<linearGradient id="mossbank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb83a"/><stop offset="0.4" stop-color="#4f8f26"/><stop offset="1" stop-color="#2c5a1a"/></linearGradient>' +
+  '<linearGradient id="mosscap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6d452"/><stop offset="0.45" stop-color="#6aa82e"/><stop offset="1" stop-color="#3a6e20"/></linearGradient>' +
+  '<linearGradient id="stone" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#9da49e"/><stop offset="1" stop-color="#687069"/></linearGradient>' +
+  '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcd2"/><stop offset="0.25" stop-color="#5fae9f"/><stop offset="1" stop-color="#2d6f66"/></linearGradient>' +
+  // velvet moss: fractal noise split into light tips and dark hollows, kept inside the shape
+  '<filter id="mossy" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="3" seed="4" result="n"/>' +
+    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.84  0 0 0 0 0.26  1.5 0 0 0 -0.8" result="hi"/><feComposite in="hi" in2="SourceGraphic" operator="in" result="hi2"/>' +
+    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.2  0 0 0 0 0.04  -1.8 0 0 0 0.78" result="lo"/><feComposite in="lo" in2="SourceGraphic" operator="in" result="lo2"/>' +
+    '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lo2"/><feMergeNode in="hi2"/></feMerge></filter>' +
   '<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3b3aa" stop-opacity="0"/><stop offset="1" stop-color="#a3b3aa" stop-opacity="0.55"/></linearGradient>' +
-  '<linearGradient id="pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb2a6"/><stop offset="0.5" stop-color="#3f8c84"/><stop offset="1" stop-color="#2b6964"/></linearGradient>' +
-  '<linearGradient id="gravel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c998f"/><stop offset="1" stop-color="#b3afa4"/></linearGradient>' +
+  '<linearGradient id="pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0c4" stop-opacity="0.95"/><stop offset="0.5" stop-color="#4fa196"/><stop offset="1" stop-color="#2f7a70"/></linearGradient>' +
+  '<linearGradient id="gravel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77756e"/><stop offset="1" stop-color="#94918a"/></linearGradient>' +
   '<linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset="0.45" stop-color="#c3c8cd"/><stop offset="1" stop-color="#8c9298"/></linearGradient>' +
   '<radialGradient id="lanternglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe0a8" stop-opacity="0.85"/><stop offset="0.35" stop-color="#ffbf70" stop-opacity="0.28"/><stop offset="1" stop-color="#ffbf70" stop-opacity="0"/></radialGradient>' +
   '<filter id="blur1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter>' +
@@ -225,22 +293,8 @@
 '</defs>' +
 '<rect x="0" y="-300" width="1600" height="1200" fill="url(#wall)"/>' +
 '<g clip-path="url(#winclip)">' +
-  '<rect x="160" y="-300" width="1280" height="905" fill="url(#sky)"/>' +
-  '<g filter="url(#blur3)">' +
-    ridge(3, 250, 120, 40, "#5a6d66") +
-    '<rect x="160" y="150" width="1280" height="200" fill="url(#mist)"/>' +
-    ridge(8, 330, 60, 30, "#405a50") +
-    forest(21, 400, 50, 110, "#2a4a36", 16) +
-  "</g>" +
-  '<rect x="160" y="330" width="1280" height="90" fill="url(#mist)" opacity="0.55"/>' +
-  '<g filter="url(#blur1)">' + forest(34, 428, 50, 120, "#1f3b2a", 22) + "</g>" +
-  maple(380, 470) +
-  cloudPine(1250, 500, 1) +
-  pond() +
-  mossBank() +
+  garden() +
   rakedGravel() +
-  toro(1350, 600) +
-  '<circle cx="1350" cy="452" r="130" fill="url(#lanternglow)"/>' +
   '<ellipse cx="1100" cy="592" rx="200" ry="11" fill="#2c2b28" opacity="0.45"/>' +
   bike() +
   // haze and condensation
@@ -289,15 +343,19 @@
         var w = k[1];
         if (k[0] !== null) {
           var cc = col[k[2]], base = quad(u + 0.04, v0, u + w - 0.04, v1), top = quad(u + 0.14, v0 + 0.02, u + w - 0.14, v1 - 0.05, -3);
-          out += '<polygon points="' + pts(base) + '" fill="' + cc[0] + '"/><polygon points="' + pts(top) + '" fill="' + cc[1] + '"/>';
+          out += '<polygon points="' + pts(base) + '" fill="' + cc[0] + '"/><polygon points="' + pts(top) + '" fill="' + cc[1] + '"/>' +
+                 '<line x1="' + f(top[0][0]) + '" y1="' + f(top[0][1]) + '" x2="' + f(top[1][0]) + '" y2="' + f(top[1][1]) + '" stroke="#fff" stroke-opacity="0.35" stroke-width="0.8"/>';
           if (k[0]) {
-            var ctr = P(u + w / 2, (v0 + v1) / 2), lab = k[0], fill = k[2] === R ? "#5a0d1d" : "#3b3b3f";
+            // legends are printed on the cap's top face (inset from the skirt, lifted by dy -3)
+            var tv0 = v0 + 0.02, tv1 = v1 - 0.05, lab = k[0], fill = k[2] === R ? "#4a0816" : "#2e2e33";
             var isAlpha = k[2] === A && lab.length === 2 && lab.charCodeAt(1) > 0x3000;
             if (isAlpha) {
-              out += '<text x="' + f(ctr[0] - 5) + '" y="' + f(ctr[1] - 3) + '" font-size="7.5" fill="' + fill + '" text-anchor="middle">' + esc(lab[0]) + "</text>" +
-                     '<text x="' + f(ctr[0] + 4) + '" y="' + f(ctr[1] + 3) + '" font-size="6.5" fill="' + fill + '" text-anchor="middle">' + lab[1] + "</text>";
+              var tl = P(u + 0.3, tv0 + (tv1 - tv0) * 0.3), br = P(u + w - 0.3, tv0 + (tv1 - tv0) * 0.74);
+              out += '<text x="' + f(tl[0]) + '" y="' + f(tl[1] - 3) + '" font-size="5.6" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab[0]) + "</text>" +
+                     '<text x="' + f(br[0]) + '" y="' + f(br[1] - 3) + '" font-size="4.6" font-weight="500" fill="' + fill + '" fill-opacity="0.8" text-anchor="middle" dominant-baseline="central">' + lab[1] + "</text>";
             } else {
-              out += '<text x="' + f(ctr[0]) + '" y="' + f(ctr[1]) + '" font-size="' + (lab.length > 2 ? 5.5 : 8) + '" fill="' + fill + '" text-anchor="middle">' + esc(lab) + "</text>";
+              var ctr = P(u + w / 2, (tv0 + tv1) / 2);
+              out += '<text x="' + f(ctr[0]) + '" y="' + f(ctr[1] - 3) + '" font-size="' + (lab.length > 2 ? 4.4 : 6) + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(lab) + "</text>";
             }
           }
         }
@@ -346,6 +404,7 @@
   '<linearGradient id="walnut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a10"/><stop offset="0.5" stop-color="#4a2b1b"/><stop offset="1" stop-color="#5e3923"/></linearGradient>' +
   '<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06a44"/><stop offset="0.15" stop-color="#6b4129"/><stop offset="1" stop-color="#3b2214"/></linearGradient>' +
   '<radialGradient id="pool" cx="0.69" cy="0.15" r="0.6"><stop offset="0" stop-color="#ffb35c" stop-opacity="0.42"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>' +
+  '<radialGradient id="warmwash" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffa64d" stop-opacity="0.16"/><stop offset="0.5" stop-color="#ff9d4d" stop-opacity="0.06"/><stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/></radialGradient>' +
   '<radialGradient id="vignette" cx="0.5" cy="0.6" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>' +
   '<linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbbca6"/><stop offset="0.35" stop-color="#f7efe2"/><stop offset="0.7" stop-color="#e6d8c4"/><stop offset="1" stop-color="#9c8a74"/></linearGradient>' +
   '<radialGradient id="coffee" cx="0.45" cy="0.5" r="0.55"><stop offset="0" stop-color="#1d0d06"/><stop offset="0.72" stop-color="#3a1a0b"/><stop offset="0.9" stop-color="#7a3d16"/><stop offset="1" stop-color="#4a230d"/></radialGradient>' +
@@ -377,7 +436,6 @@ walnutGrain() +
 '<rect x="258" y="278" width="600" height="366" rx="8" fill="#1d1d21"/>' +
 '<rect x="270" y="290" width="576" height="340" rx="2" fill="url(#screen)"/>' +
 '<rect x="540" y="634" width="36" height="3" rx="1.5" fill="#3a3a40"/>' +
-'<path d="M300 700 h520 l60 100 h-640 z" fill="#cfe2ff" opacity="0.035"/>' +
 // keyboard
 '<ellipse cx="558" cy="806" rx="270" ry="16" fill="#0a0503" opacity="0.55" filter="url(#fblur)"/>' +
 keyboard() +
@@ -398,6 +456,7 @@ keyboard() +
 '<ellipse cx="1360" cy="830" rx="170" ry="40" fill="#0a0503" opacity="0.5" filter="url(#fsoft)"/>' +
 sleeve([70, 1010], [300, 808], 300, 150, false) +
 sleeve([1560, 1010], [1318, 790], 300, 150, true) +
+'<circle cx="1110" cy="140" r="760" fill="url(#warmwash)"/>' +
 '<rect x="0" y="-300" width="1600" height="1200" fill="url(#vignette)"/>' +
 '</svg>';
 
@@ -422,13 +481,13 @@ sleeve([1560, 1010], [1318, 790], 300, 150, true) +
   var L0 = LAMP_LEN - 20; // top of the socket
   function y(n) { return L0 + n; }
   var lamp =
-'<svg class="scene-lamp" viewBox="0 0 600 560" width="600" height="560" aria-hidden="true" focusable="false">' +
+'<svg class="scene-lamp" viewBox="-100 0 800 820" width="800" height="820" aria-hidden="true" focusable="false">' +
 '<defs>' +
-  '<radialGradient id="lampglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd59a" stop-opacity="0.85"/><stop offset="0.35" stop-color="#ffb35c" stop-opacity="0.3"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>' +
+  '<radialGradient id="lampglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.9"/><stop offset="0.18" stop-color="#ffc070" stop-opacity="0.45"/><stop offset="0.5" stop-color="#ffaa55" stop-opacity="0.12"/><stop offset="1" stop-color="#ffaa55" stop-opacity="0"/></radialGradient>' +
   '<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5418"/><stop offset="0.45" stop-color="#e7bf6a"/><stop offset="1" stop-color="#6b4612"/></linearGradient>' +
   '<radialGradient id="bulb" cx="0.5" cy="0.55" r="0.55"><stop offset="0" stop-color="#fff6dc"/><stop offset="0.6" stop-color="#ffd07a" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9e3d" stop-opacity="0.35"/></radialGradient>' +
 '</defs>' +
-'<circle cx="300" cy="' + y(85) + '" r="250" fill="url(#lampglow)"/>' +
+'<circle cx="300" cy="' + y(90) + '" r="380" fill="url(#lampglow)"/>' +
 chain() +
 '<g class="lamp-body">' +
   '<circle cx="300" cy="' + y(75) + '" r="80" fill="transparent"/>' +
@@ -469,7 +528,7 @@ chain() +
 
   // ================= build =================
   var menuTpl = document.querySelector("template[data-screen]");
-  host.innerHTML = '<div class="scene-stage">' + art1 + '<canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + "</div>";
+  host.innerHTML = '<div class="scene-stage">' + art1 + '<div class="scene-falls" aria-hidden="true"><i></i></div><canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + "</div>";
   var stage = host.querySelector(".scene-stage");
   var lampEl = host.querySelector(".scene-lamp");
   if (menuTpl) {
@@ -513,7 +572,7 @@ chain() +
   // Fixed pool, O(n) per frame, no allocation in the loop.
   var N = 340, drops = new Float32Array(N * 4); // x, y, speed, length
   var SPL = 56, splashes = new Float32Array(SPL * 3), splashHead = 0;
-  var WIND = 0.14, LX = 1350 - WIN.x, LY = 452 - WIN.y; // stone lantern light, canvas coords
+  var WIND = 0.14, LX = 1350 - WIN.x, LY = 168 - WIN.y; // stone lantern light, canvas coords
   var warm = new Float32Array(N * 3);
   var r = rnd(99);
   function seedDrop(i, anywhere) {
@@ -533,8 +592,8 @@ chain() +
     var nw = 0;
     for (var i = 0; i < N; i++) {
       var o = i * 4, x = drops[o], y = drops[o + 1], v = drops[o + 2], len = drops[o + 3];
-      y += v * dt; x += v * dt * WIND;
-      var ground = 740 + (v - 650) / 850 * 160; // far drops land in the pond, near ones on the gravel
+      var k = dt * calm(); y += v * k; x += v * k * WIND;
+      var ground = 520 + (v - 650) / 850 * 380; // far drops land on the pond, near ones on the gravel
       if (y > ground) {
         var s = splashHead++ % SPL;
         splashes[s * 3] = x; splashes[s * 3 + 1] = ground; splashes[s * 3 + 2] = 0;
@@ -561,7 +620,7 @@ chain() +
       var rx = 2 + a * 11, sx = splashes[q * 3], sy = splashes[q * 3 + 1];
       ctx.moveTo(sx + rx, sy);
       ctx.ellipse(sx, sy, rx, rx * 0.22, 0, 0, Math.PI * 2);
-      splashes[q * 3 + 2] = a + dt * 3;
+      splashes[q * 3 + 2] = a + dt * 3 * calm();
     }
     ctx.strokeStyle = "rgba(225, 236, 240, 0.32)";
     ctx.stroke();
@@ -574,7 +633,7 @@ chain() +
     var steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;
     for (var n = 0; n < steps; n++) {
       simT += h;
-      var acc = -K * Math.sin(th) - C * om + 0.055 * Math.sin(simT * 2.3) + 0.02 * Math.sin(simT * 0.9 + 1.3);
+      var acc = -K * Math.sin(th) - C * om + calm() * (0.055 * Math.sin(simT * 2.3) + 0.02 * Math.sin(simT * 0.9 + 1.3));
       if (grab !== null) acc += 40 * (grab - th) - 6 * om;
       om += acc * h;
       th += om * h;
@@ -588,7 +647,7 @@ chain() +
     var p = toStage(e), t = performance.now();
     if (grab !== null) {
       grab = Math.max(-0.7, Math.min(0.7, Math.atan2(p[0] - PIVOT.x, p[1] - PIVOT.y)));
-    } else if (lastP && !reduce.matches) {
+    } else if (lastP && running) {
       // brushing past the lamp pushes it with the pointer's horizontal speed
       var lx = PIVOT.x + Math.sin(th) * (LAMP_LEN + 70), ly = PIVOT.y + Math.cos(th) * (LAMP_LEN + 70);
       if (Math.abs(p[0] - lx) < 70 && Math.abs(p[1] - ly) < 90) {
@@ -599,7 +658,7 @@ chain() +
     lastP = [p[0], p[1], t];
   });
   lampEl.querySelector(".lamp-body").addEventListener("pointerdown", function (e) {
-    if (reduce.matches) return;
+    if (!running) return;
     e.preventDefault();
     var p = toStage(e);
     grab = Math.atan2(p[0] - PIVOT.x, p[1] - PIVOT.y);
@@ -620,16 +679,24 @@ chain() +
     raf = requestAnimationFrame(loop);
   }
   function update() {
-    var should = !reduce.matches && !document.hidden && !paused;
+    var should = !motionOff && !document.hidden && !paused;
     if (should && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
     else if (!should && running) { running = false; cancelAnimationFrame(raf); }
-    if (reduce.matches) { th = 0; om = 0; lampEl.style.transform = ""; }
+    if (motionOff) { th = 0; om = 0; lampEl.style.transform = ""; }
+    host.classList.toggle("still", motionOff);
+    var b = document.querySelectorAll("[data-motion-toggle]");
+    for (var i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", String(!motionOff));
   }
   fit();
   update();
   window.addEventListener("resize", function () { if (!stage.classList.contains("zoomed")) fit(); });
   document.addEventListener("visibilitychange", update);
-  if (reduce.addEventListener) reduce.addEventListener("change", update);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest("[data-motion-toggle]")) return;
+    motionOff = !motionOff;
+    try { localStorage.setItem("cafe-motion", motionOff ? "off" : "on"); } catch (err) {}
+    update();
+  });
 
   // ================= API for the project overlay =================
   window.CafeScene = {

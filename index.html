@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=14">
+  <link rel="stylesheet" href="assets/css/site.css?v=15">
 </head>
 <body class="cafe">
   <h1 class="visually-hidden">Carl-Mikael Bergbom, game programmer</h1>
@@ -24,7 +24,7 @@
       <main class="noscript-menu">
         <h2>Projects</h2>
         <ul>
-          <li><a href="projects/engine/index.html">Min-E</a></li>
+          <li><a href="projects/engine/index.html" class="is-selected">Min-E</a></li>
           <li><a href="projects/upbeat/index.html">UPBEAT</a></li>
           <li><a href="projects/sunbound/index.html">Sunbound</a></li>
         </ul>
@@ -34,6 +34,7 @@
   </div>
 
   <button type="button" class="rain-toggle floating" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain sound</button>
+  <button type="button" class="rain-toggle floating motion" data-motion-toggle aria-pressed="true" aria-label="Animations"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="bar" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/><path class="play" d="M4 3l9 5-9 5z" fill="currentColor"/></svg>Motion</button>
 
   <template data-screen>
     <div class="ui-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/carl-mikael-bergbom</span></div>
@@ -48,15 +49,16 @@
         </a>
       </div>
       <h2 class="ui-heading">Project highlights</h2>
+      <p class="ui-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> or <kbd>j</kbd><kbd>k</kbd> to choose, <kbd>Enter</kbd> to open</p>
       <ul class="ui-projects">
-        <li><a href="projects/engine/index.html">
-          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="M4 7.4 12 12l8-4.6M12 12v9.2"/></svg></span>
+        <li><a href="projects/engine/index.html" class="is-selected">
+          <span class="ui-thumb ui-thumb-engine" aria-hidden="true"><svg viewBox="0 0 64 40"><rect width="64" height="40" fill="#121217"/><g stroke="#2c3a3a" stroke-width=".6"><path d="M0 30h64M4 34h56M-6 38h76M32 24v16M22 24 14 40M42 24l8 16M12 24 0 36M52 24l12 12"/></g><path d="M32 8 43 14v12l-11 6-11-6V14z" fill="#3f7f79"/><path d="M32 8 43 14 32 20 21 14z" fill="#8ec5c0"/><path d="M32 20v12l11-6V14z" fill="#2b5a56"/><g fill="#f0885f"><rect x="3" y="3" width="10" height="1.6" rx=".8"/></g><g fill="#5c5a63"><rect x="3" y="6.5" width="7" height="1.2" rx=".6"/><rect x="3" y="9" width="8.5" height="1.2" rx=".6"/></g></svg></span>
           <b>Min-E</b><span class="ui-tag">C++ engine · in progress</span></a></li>
         <li><a href="projects/upbeat/index.html">
-          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="2.6"/><path d="M7.4 17c.6-2.8 2.4-4.3 4.6-4.3s4 1.5 4.6 4.3"/><circle cx="5" cy="10" r="1.9"/><path d="M1.8 18c.4-2 1.6-3.2 3.2-3.2"/><circle cx="19" cy="10" r="1.9"/><path d="M22.2 18c-.4-2-1.6-3.2-3.2-3.2"/></svg></span>
+          <span class="ui-thumb" aria-hidden="true"><img src="assets/img/thumb-upbeat-poster.jpg" alt="" width="64" height="40"></span>
           <b>UPBEAT</b><span class="ui-tag">Enemy AI · Unreal</span></a></li>
         <li><a href="projects/sunbound/index.html">
-          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span>
+          <span class="ui-thumb" aria-hidden="true"><img src="assets/img/thumb-sunbound.jpg" alt="" width="64" height="40"></span>
           <b>Sunbound</b><span class="ui-tag">Creature AI · Unreal</span></a></li>
       </ul>
       <nav class="ui-links" aria-label="Contact">
@@ -68,9 +70,9 @@
     </div>
   </template>
 
-  <script src="assets/js/scene.js?v=3"></script>
-  <script src="assets/js/rain-audio.js?v=1"></script>
-  <script src="assets/js/overlay.js?v=1"></script>
+  <script src="assets/js/scene.js?v=4"></script>
+  <script src="assets/js/rain-audio.js?v=2"></script>
+  <script src="assets/js/overlay.js?v=2"></script>
   <script src="assets/js/lightbox.js?v=14"></script>
   <script src="assets/js/site.js?v=14"></script>
 </body>

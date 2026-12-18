@@ -107,4 +107,26 @@
     if (url) open(url, false); else close(true);
   });
   history.replaceState({}, "", home);
+
+  // Keyboard selection on the monitor menu: Min-E starts selected; arrows, w/s and j/k move,
+  // Enter opens. Hover moves the selection too, so mouse and keys never disagree.
+  var items = [].slice.call(document.querySelectorAll(".screen-ui .ui-projects a"));
+  var sel = Math.max(0, items.findIndex(function (a) { return a.classList.contains("is-selected"); }));
+  function select(i) {
+    sel = (i + items.length) % items.length;
+    items.forEach(function (a, k) { a.classList.toggle("is-selected", k === sel); });
+  }
+  items.forEach(function (a, k) {
+    a.addEventListener("mouseenter", function () { select(k); });
+    a.addEventListener("focus", function () { select(k); });
+  });
+  var DOWN = { ArrowDown: 1, s: 1, j: 1 }, UP = { ArrowUp: 1, w: 1, k: 1 };
+  document.addEventListener("keydown", function (e) {
+    if (!items.length || !overlay.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = document.activeElement;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (DOWN[e.key]) { e.preventDefault(); select(sel + 1); }
+    else if (UP[e.key]) { e.preventDefault(); select(sel - 1); }
+    else if (e.key === "Enter" && (!t || t === document.body || items.indexOf(t) >= 0)) { e.preventDefault(); items[sel].click(); }
+  });
 })();
