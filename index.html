@@ -15,118 +15,48 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=12">
+  <link rel="stylesheet" href="assets/css/site.css?v=13">
 </head>
-<body class="has-scene" id="top">
-  <div class="scene" data-scene></div>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="#top">Carl-Mikael Bergbom <span>/ Game Programmer</span></a>
-      <nav class="nav" aria-label="Main">
-        <a href="#projects" class="hide-sm">Projects</a>
-        <a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <button type="button" class="nav-btn rain-toggle" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain sound</button>
-        <button type="button" class="nav-btn hide-sm" data-copy="calle.bergbom@gmail.com">Copy email</button>
-      </nav>
-    </div>
-  </header>
-
-  <section class="hero-scene wrap" aria-labelledby="name">
-    <h1 id="name">Carl-Mikael Bergbom</h1>
-    <p class="role-line">Game programmer</p>
-    <div class="hero-links">
-      <a class="btn btn-primary" href="#projects">View projects</a>
-      <nav class="hero-quiet" aria-label="Profiles">
-        <a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a>
-      </nav>
-    </div>
-    <a class="scroll-cue" href="#projects">Projects</a>
-  </section>
-
-  <div class="paper">
-  <main id="main">
-    <section class="section wrap" id="projects" aria-labelledby="projects-title">
-      <div class="section-head">
-        <h2 id="projects-title">Projects</h2>
-        <p>C++ · Unreal Engine · low-level</p>
-      </div>
-
-      <div class="projects">
-        <a class="card card-feature" href="projects/engine/">
-          <div class="card-media">
-            <div class="code-panel" aria-hidden="true">
-<pre><span class="c">// one frame, roughly</span>
-<span class="k">update</span>   ECS, components in a <span class="t">sparse set</span>
-<span class="k">memory</span>   arenas on <span class="t">VirtualAlloc</span>
-<span class="k">cull</span>     <span class="n">compute shader</span>   <span class="c">// in progress</span>
-<span class="k">draw</span>     <span class="n">indirect draw commands</span></pre>
-            </div>
-          </div>
-          <div class="card-body">
-            <p class="role">Solo · Engine specialization course · In progress</p>
-            <h3>Min-E</h3>
-            <p>My own C++ engine, written from the ground up to learn how memory, rendering and data layout work below the level of a commercial engine.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>C++</li><li>Indirect rendering</li><li>Memory arenas</li><li>ECS</li>
-            </ul>
-            <span class="more">Read more</span>
-          </div>
-        </a>
-
-        <a class="card" href="projects/upbeat/">
-          <div class="card-media">
-            <img src="assets/img/upbeat-poster.jpg" alt="UPBEAT poster: a dancer with headphones and sunglasses above a boombox" width="1100" height="1555" style="object-position: center 22%;" loading="lazy">
-          </div>
-          <div class="card-body">
-            <p class="role">Enemy AI and performance</p>
-            <h3>UPBEAT</h3>
-            <p>A bullet heaven with around 200 enemies on screen. I owned the enemies: their AI, spawning and performance.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Unreal Engine</li><li>C++</li><li>StateTree</li><li>Unreal Insights</li>
-            </ul>
-            <span class="more">Read more</span>
-          </div>
-        </a>
-
-        <a class="card" href="projects/sunbound/">
-          <div class="card-media">
-            <img src="assets/img/sunbound.jpg" alt="Sunbound title screen: Milo in the desert" width="1448" height="815" loading="lazy">
-          </div>
-          <div class="card-body">
-            <p class="role">Creature AI · Programming Lead</p>
-            <h3>Sunbound</h3>
-            <p>A third-person puzzle platformer where you have to stay in the light. I built the AI for its three creatures.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Unreal Engine 5.7</li><li>C++</li><li>StateTree</li><li>EQS</li>
-            </ul>
-            <span class="more">Read more</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="site-footer closing" id="contact">
-    <div class="wrap">
-      <div class="closing-mail">
-        <h2>Get in touch</h2>
-        <a class="email" href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a>
-        <button type="button" class="nav-btn" data-copy="calle.bergbom@gmail.com">Copy email</button>
-      </div>
-      <nav aria-label="Links">
-        <a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn <span class="ext" aria-hidden="true">&#8599;</span></a>
-        <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a>
-      </nav>
-    </div>
-  </footer>
+<body class="cafe">
+  <h1 class="visually-hidden">Carl-Mikael Bergbom, game programmer</h1>
+  <div class="scene" data-scene>
+    <noscript>
+      <main class="noscript-menu">
+        <h2>Projects</h2>
+        <ul>
+          <li><a href="projects/engine/index.html">Min-E</a></li>
+          <li><a href="projects/upbeat/index.html">UPBEAT</a></li>
+          <li><a href="projects/sunbound/index.html">Sunbound</a></li>
+        </ul>
+        <p><a href="cv.pdf">CV</a> · <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a> · <a href="https://github.com/carl-mikael">GitHub</a> · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
+      </main>
+    </noscript>
   </div>
-  <script src="assets/js/site.js?v=12" defer></script>
-  <script src="assets/js/scene.js?v=1" defer></script>
+
+  <button type="button" class="rain-toggle floating" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain sound</button>
+
+  <template data-laptop>
+    <div class="lt-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/carl-mikael-bergbom</span></div>
+    <div class="lt-body">
+      <p class="lt-name">Carl-Mikael Bergbom</p>
+      <p class="lt-role">Game programmer</p>
+      <nav aria-label="Projects">
+        <ul class="lt-projects">
+          <li><a data-zoom-link href="projects/engine/index.html"><b>Min-E</b><span>C++ engine · in progress</span></a></li>
+          <li><a data-zoom-link href="projects/upbeat/index.html"><b>UPBEAT</b><span>Enemy AI · Unreal</span></a></li>
+          <li><a data-zoom-link href="projects/sunbound/index.html"><b>Sunbound</b><span>Creature AI · Unreal</span></a></li>
+        </ul>
+      </nav>
+      <nav class="lt-links" aria-label="Contact">
+        <a href="cv.pdf" target="_blank" rel="noopener">CV&nbsp;&#8599;</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn&nbsp;&#8599;</a>
+        <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a>
+        <button type="button" data-copy="calle.bergbom@gmail.com">Copy email</button>
+      </nav>
+    </div>
+  </template>
+
+  <script src="assets/js/scene.js?v=2"></script>
+  <script src="assets/js/site.js?v=13"></script>
 </body>
 </html>
