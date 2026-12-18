@@ -36,53 +36,22 @@
   // left to right in front of it, the bike parked along the kerb. Low colour, wet greys. ----
   var KERB = 500; // stage y where the pavement meets the road; the road runs to the bottom of the glass
   function rect(x, y, w, h, fill, extra) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="' + fill + '"' + (extra || "") + "/>"; }
-  function shutter(x, y, w, h) { // rolled-down garage shutter
-    var out = rect(x - 12, y - 26, w + 24, 26, "#34383c") + rect(x, y, w, h, "#7b8085"), l = "";
-    for (var yy = y + 9; yy < y + h; yy += 9) l += "M" + x + " " + yy + " h" + w;
-    return out + '<path d="' + l + '" stroke="#5c6166" stroke-width="2"/>' + rect(x, y + h - 10, w, 10, "#585d62") +
-           rect(x - 12, y, 12, h, "#3f4348") + rect(x + w, y, 12, h, "#3f4348");
-  }
-  function steelDoor(x, y, w, h) {
-    return rect(x - 8, y - 8, w + 16, h + 8, "#3a3e43") + rect(x, y, w, h, "#555a5f") +
-           rect(x + 10, y + 12, w - 20, h * 0.4, "#4d5257") + rect(x + 10, y + h * 0.5, w - 20, h * 0.42, "#4d5257") +
-           rect(x + w - 22, y + h * 0.48, 10, 26, "#2b2e32") +
-           // caged bulb above the door, the only warm light out there
-           '<circle cx="' + (x + w / 2) + '" cy="' + (y - 34) + '" r="90" fill="url(#lanternglow)" opacity="0.45"/>' +
-           rect(x + w / 2 - 12, y - 48, 24, 26, "#2b2e32") + '<circle cx="' + (x + w / 2) + '" cy="' + (y - 32) + '" r="7" fill="#f1dcae"/>';
-  }
-  function acUnit(x, y, sc) {
-    var w = 92 * sc, h = 66 * sc, l = "";
-    for (var i = 0; i < 6; i++) l += "M" + f(x + 10 * sc) + " " + f(y + (10 + i * 8.5) * sc) + " h" + f(w - 20 * sc);
-    return rect(x + 6, y + h, w - 12, 8, "#000", ' opacity="0.25"') + rect(x, y, w, h, "#83888d") + '<path d="' + l + '" stroke="#5f6469" stroke-width="2.4"/>' +
-           rect(x - 6, y + h, w + 12, 5, "#53585d");
-  }
-  function pipe(x0, y0, x1, y1, w) {
-    return '<path d="M' + x0 + " " + y0 + " L" + x1 + " " + y1 + '" stroke="#2f3236" stroke-width="' + w + '" stroke-linecap="butt"/>' +
-           '<path d="M' + x0 + " " + y0 + " L" + x1 + " " + y1 + '" stroke="#6a6f74" stroke-width="' + f(w * 0.25) + '" transform="translate(' + (x0 === x1 ? -w * 0.2 : 0) + " " + (y0 === y1 ? -w * 0.2 : 0) + ')"/>';
-  }
+  // The garage (x 860..1190, y 250..490) is its own layer so the shutter can roll up.
+  var GARAGE = { x: 860, y: 250, w: 330, h: KERB - 10 - 250 };
   function alley() {
-    var r = rnd(5), out = "";
-    // the building across the alley is close: one blank wall of big concrete blocks
+    var out = "";
+    // the building across the alley is close: one plain wall of big concrete blocks
     out += rect(160, -300, 1280, KERB - 10 + 300, "url(#facadeA)");
     var joints = "", row = 0;
     for (var y = -300; y < KERB - 10; y += 62, row++) {
       joints += "M160 " + y + " H1440";
       for (var x = 160 + (row % 2) * 70; x < 1440; x += 140) joints += "M" + x + " " + y + " V" + Math.min(y + 62, KERB - 10);
     }
-    out += '<path d="' + joints + '" stroke="#2c2f33" stroke-opacity="0.5" stroke-width="2"/>';
-    // weathering: streaks under ledges, damp patches near the ground
-    for (var i = 0; i < 30; i++) { var sx = 170 + r() * 1260, sy = -290 + r() * 600; out += rect(sx, sy, 8 + r() * 26, 60 + r() * 160, "#22252a", ' opacity="' + f(0.05 + r() * 0.07) + '"'); }
+    out += '<path d="' + joints + '" stroke="#2c2f33" stroke-opacity="0.45" stroke-width="2"/>';
     out += rect(160, KERB - 90, 1280, 80, "url(#damp)");
-    // services on the wall
-    out += pipe(160, -70, 1440, -70, 16) + pipe(300, -70, 300, KERB - 10, 18) + pipe(1236, -300, 1236, KERB - 10, 14) + pipe(830, -70, 830, 120, 12);
-    out += acUnit(380, 60, 1.25) + acUnit(940, -20, 1.1) + acUnit(1300, 120, 1.05);
-    out += rect(590, 150, 60, 80, "#8d9196") + rect(658, 150, 60, 80, "#8d9196") + rect(590, 238, 128, 8, "#5c6166"); // meter boxes
-    out += '<g stroke="#1c1f22" stroke-width="2" fill="none"><path d="M160 40 Q520 96 830 60 T1440 64"/><path d="M160 52 Q560 120 900 78 T1440 90"/></g>';
-    // street level: garage shutter, steel door, a dumpster and bins
-    out += shutter(860, 250, 330, KERB - 10 - 250);
-    out += steelDoor(1280, 290, 92, KERB - 10 - 290);
-    out += rect(180, 380, 250, 110, "#3d5048") + rect(170, 370, 270, 16, "#2f3e38") + rect(200, 400, 210, 6, "#33443d"); // dumpster
-    out += rect(1390, 410, 46, 80, "#4a4f54") + rect(1386, 404, 54, 10, "#3a3e43");                                     // bin
+    // garage opening: lintel and dark jambs; the door and the gym inside are a separate layer
+    out += rect(GARAGE.x - 14, GARAGE.y - 28, GARAGE.w + 28, 28, "#34383c") +
+           rect(GARAGE.x - 14, GARAGE.y, 14, GARAGE.h, "#3a3e43") + rect(GARAGE.x + GARAGE.w, GARAGE.y, 14, GARAGE.h, "#3a3e43");
     // pavement, kerb, a narrow strip of wet road
     out += rect(160, KERB - 10, 1280, 10, "#7a7f84") + rect(160, KERB, 1280, 8, "#585d62");
     out += rect(160, KERB + 8, 1280, 605 - KERB - 8, "url(#asphalt)");
@@ -90,6 +59,33 @@
       out += '<ellipse cx="' + pd[0] + '" cy="' + pd[1] + '" rx="' + pd[2] + '" ry="' + f(pd[2] * 0.07) + '" fill="#8e949a" opacity="0.25"/>';
     });
     return out;
+  }
+  // Bouldering gym behind the garage door: plywood walls at two angles, coloured holds and
+  // volumes, blue crash pads, warm strip lights. Drawn in garage-local coordinates.
+  function gym() {
+    var W = GARAGE.w, H = GARAGE.h, r = rnd(321), out = "";
+    out += '<rect width="' + W + '" height="' + H + '" fill="#2a211a"/>';
+    out += '<polygon points="0,0 ' + W * 0.55 + ',0 ' + W * 0.48 + ',' + H * 0.78 + ' 0,' + H * 0.78 + '" fill="#d8bf98"/>';          // vertical panel
+    out += '<polygon points="' + W * 0.55 + ',0 ' + W + ',0 ' + W + ',' + H * 0.78 + ' ' + W * 0.48 + ',' + H * 0.78 + '" fill="#c3a67d"/>'; // overhang, in shade
+    out += '<path d="M' + W * 0.55 + ' 0 L' + W * 0.48 + ' ' + H * 0.78 + '" stroke="#9c815d" stroke-width="3"/>';
+    var g = "";
+    for (var x = 40; x < W; x += 40) g += "M" + x + " 0 V" + H * 0.78;
+    for (var y = 40; y < H * 0.78; y += 40) g += "M0 " + y + " H" + W;
+    out += '<path d="' + g + '" stroke="#000" stroke-opacity="0.08"/>';
+    var cols = ["#e4572e", "#f3c13a", "#3fa7a3", "#7d5ba6", "#2e8b57", "#e886b0", "#f08a24", "#2f6fb0"];
+    out += '<polygon points="' + W * 0.7 + ',' + H * 0.2 + ' ' + W * 0.84 + ',' + H * 0.12 + ' ' + W * 0.8 + ',' + H * 0.34 + '" fill="#2f6fb0"/>' +       // volumes
+           '<polygon points="' + W * 0.2 + ',' + H * 0.38 + ' ' + W * 0.32 + ',' + H * 0.3 + ' ' + W * 0.3 + ',' + H * 0.5 + '" fill="#f3c13a"/>';
+    for (var i = 0; i < 46; i++) {
+      var hx = 10 + r() * (W - 20), hy = 8 + r() * (H * 0.72), s = 3 + r() * 5, c = cols[(r() * cols.length) | 0];
+      out += '<ellipse cx="' + f(hx) + '" cy="' + f(hy) + '" rx="' + f(s * 1.2) + '" ry="' + f(s) + '" fill="' + c + '" transform="rotate(' + f(r() * 180) + " " + f(hx) + " " + f(hy) + ')"/>';
+    }
+    out += '<rect y="' + H * 0.78 + '" width="' + W + '" height="' + H * 0.22 + '" fill="#2b4f78"/>' +             // crash pads
+           '<rect y="' + H * 0.78 + '" width="' + W + '" height="5" fill="#3d6898"/>' +
+           '<path d="M' + W * 0.33 + " " + H * 0.78 + " V" + H + " M" + W * 0.66 + " " + H * 0.78 + " V" + H + '" stroke="#1f3b5c" stroke-width="2"/>';
+    out += '<rect x="20" y="4" width="' + (W - 40) + '" height="5" rx="2" fill="#fff1cf"/>' +                    // strip light
+           '<rect width="' + W + '" height="' + H + '" fill="url(#gymlight)"/>';
+    return '<svg class="gym" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
+      '<defs><linearGradient id="gymlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.25"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0.3"/></linearGradient></defs>' + out + "</svg>";
   }
 
   // ================= motorcycle =================
@@ -205,8 +201,6 @@
 '<rect x="0" y="-300" width="1600" height="1200" fill="url(#wall)"/>' +
 '<g clip-path="url(#winclip)">' +
   alley() +
-  '<ellipse cx="1100" cy="592" rx="200" ry="11" fill="#2c2b28" opacity="0.45"/>' +
-  bike() +
 '</g>' +
 '</svg>';
 
@@ -373,7 +367,7 @@ keyboard() +
 '<ellipse cx="1360" cy="830" rx="170" ry="40" fill="#0a0503" opacity="0.5" filter="url(#fsoft)"/>' +
 sleeve([70, 1010], [300, 808], 300, 150, false) +
 sleeve([1560, 1010], [1318, 790], 300, 150, true) +
-'<circle cx="1110" cy="140" r="760" fill="url(#warmwash)"/>' +
+'<circle class="wash" cx="1110" cy="140" r="760" fill="url(#warmwash)"/>' +
 '<rect x="0" y="-300" width="1600" height="1200" fill="url(#vignette)"/>' +
 '</svg>';
 
@@ -404,7 +398,7 @@ sleeve([1560, 1010], [1318, 790], 300, 150, true) +
   '<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5418"/><stop offset="0.45" stop-color="#e7bf6a"/><stop offset="1" stop-color="#6b4612"/></linearGradient>' +
   '<radialGradient id="bulb" cx="0.5" cy="0.55" r="0.55"><stop offset="0" stop-color="#fff6dc"/><stop offset="0.6" stop-color="#ffd07a" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9e3d" stop-opacity="0.35"/></radialGradient>' +
 '</defs>' +
-'<circle cx="300" cy="' + y(90) + '" r="380" fill="url(#lampglow)"/>' +
+'<circle class="lglow" cx="300" cy="' + y(90) + '" r="380" fill="url(#lampglow)"/>' +
 chain() +
 '<g class="lamp-body">' +
   '<circle cx="300" cy="' + y(75) + '" r="80" fill="transparent"/>' +
@@ -418,7 +412,9 @@ chain() +
   // Edison bulb with a glowing filament
   '<path d="M290 ' + y(42) + " C288 " + y(60) + " 262 " + y(72) + " 262 " + y(100) + " C262 " + y(130) + " 282 " + y(144) + " 300 " + y(144) +
     " C318 " + y(144) + " 338 " + y(130) + " 338 " + y(100) + " C338 " + y(72) + " 312 " + y(60) + " 310 " + y(42) + ' Z" fill="url(#bulb)"/>' +
-  '<path d="M294 ' + y(48) + " L292 " + y(96) + " L298 " + y(108) + " L302 " + y(96) + " L306 " + y(108) + " L310 " + y(96) + " L306 " + y(48) + '" stroke="#fff3c4" stroke-width="2" fill="none"/>' +
+  '<path class="boff" d="M290 ' + y(42) + " C288 " + y(60) + " 262 " + y(72) + " 262 " + y(100) + " C262 " + y(130) + " 282 " + y(144) + " 300 " + y(144) +
+    " C318 " + y(144) + " 338 " + y(130) + " 338 " + y(100) + " C338 " + y(72) + " 312 " + y(60) + " 310 " + y(42) + ' Z" fill="#4a4031"/>' +
+  '<path class="fil" d="M294 ' + y(48) + " L292 " + y(96) + " L298 " + y(108) + " L302 " + y(96) + " L306 " + y(108) + " L310 " + y(96) + " L306 " + y(48) + '" stroke="#fff3c4" stroke-width="2" fill="none"/>' +
   '<path d="M276 ' + y(92) + " C276 " + y(78) + " 284 " + y(70) + " 290 " + y(66) + '" stroke="#fff" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round"/>' +
   // brass wire cage
   '<g stroke="#b98a35" stroke-width="2.6" fill="none">' +
@@ -445,7 +441,11 @@ chain() +
 
   // ================= build =================
   var menuTpl = document.querySelector("template[data-screen]");
-  host.innerHTML = '<div class="scene-stage">' + art1 + '<canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + "</div>";
+  var bikeLayer = '<svg class="scene-bike" viewBox="860 360 480 250" width="480" height="250" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="1100" cy="592" rx="200" ry="11" fill="#2c2b28" opacity="0.45"/>' + bike() + "</svg>";
+  var garage = '<div class="scene-garage" role="button" tabindex="-1" aria-label="Garage door" style="left:' + GARAGE.x + "px;top:" + GARAGE.y + "px;width:" + GARAGE.w + "px;height:" + GARAGE.h + 'px">' +
+    gym() + '<div class="shutter"></div></div>';
+  host.innerHTML = '<div class="scene-stage">' + art1 + garage + bikeLayer + '<canvas class="scene-rain" width="1" height="1"></canvas>' + art2 + lamp + steam + '<div class="scene-dim"></div>' + "</div>";
   var stage = host.querySelector(".scene-stage");
   var lampEl = host.querySelector(".scene-lamp");
   if (menuTpl) {
@@ -581,7 +581,9 @@ chain() +
     }
     lastP = [p[0], p[1], t];
   });
+  var downAt = null; // a press that moves less than 4px is a click: it switches the lamp on/off
   lampEl.querySelector(".lamp-body").addEventListener("pointerdown", function (e) {
+    downAt = [e.clientX, e.clientY];
     if (!running) return;
     e.preventDefault();
     var p = toStage(e);
@@ -590,7 +592,11 @@ chain() +
     host.classList.add("grabbing");
   });
   function release() { grab = null; host.classList.remove("grabbing"); }
-  host.addEventListener("pointerup", release);
+  host.addEventListener("pointerup", function (e) {
+    if (downAt && Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]) < 4) host.classList.toggle("lamp-off");
+    downAt = null;
+    release();
+  });
   host.addEventListener("pointercancel", release);
 
   // ================= loop =================
@@ -640,6 +646,10 @@ chain() +
     setTimeout(function () { press(code, false); }, 140);
     if (key) document.dispatchEvent(new KeyboardEvent("keydown", { key: key, code: code, bubbles: true }));
   });
+
+  // ================= garage door =================
+  var garageEl = host.querySelector(".scene-garage");
+  garageEl.addEventListener("click", function () { garageEl.classList.toggle("open"); });
 
   // ================= API for the project overlay =================
   window.CafeScene = {

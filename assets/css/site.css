@@ -438,7 +438,7 @@ body.cafe::before { content: none; }
 .scene-stage.animating { transition: transform 0.6s cubic-bezier(0.6, 0, 0.3, 1); }
 
 /* Monitor screen: real HTML laid on the drawn display (stage units, scaled with the scene) */
-.screen-ui {
+.screen-ui { z-index: 2;
   position: absolute; left: 270px; top: 290px; width: 576px; height: 340px; overflow: hidden;
   border-radius: 2px; color: #d9d6cf; font-family: var(--mono); display: flex; flex-direction: column;
 }
@@ -585,3 +585,30 @@ body.project .next a:hover span, .project-overlay .next a:hover span { color: #e
 .scene-art .kc { pointer-events: all; cursor: pointer; transition: transform 0.05s; }
 .scene-art .kc.down { transform: translateY(2.5px); }
 .scene-art .kc.down .tf { filter: brightness(0.9); }
+
+/* rain volume slider under the toggle */
+.rain-vol.floating { position: fixed; top: 58px; right: 16px; z-index: 2; width: 104px; accent-color: #f0885f; opacity: 0.75; }
+.rain-vol.floating:hover { opacity: 1; }
+.overlay-open .rain-vol.floating { display: none; }
+
+/* bike on its own layer, in front of the garage */
+.scene-bike { position: absolute; left: 860px; top: 360px; width: 480px; height: 250px; pointer-events: none; }
+
+/* garage: the shutter rolls up into the lintel to show the bouldering gym */
+.scene-garage { position: absolute; overflow: hidden; cursor: pointer; }
+.scene-garage .gym { position: absolute; inset: 0; display: block; }
+.scene-garage .shutter {
+  position: absolute; inset: 0; will-change: transform; transition: transform 1.6s cubic-bezier(.45, .05, .25, 1);
+  background: linear-gradient(#585d62, #585d62) bottom / 100% 10px no-repeat,
+              repeating-linear-gradient(180deg, #7b8085 0 7px, #5c6166 7px 9px);
+}
+.scene-garage.open .shutter { transform: translateY(calc(-100% + 8px)); }
+
+/* lamp switched off: no glow, dark bulb, the counter falls into shadow */
+.scene-lamp .boff { opacity: 0; transition: opacity 0.3s; }
+.scene-lamp .lglow, .scene-lamp .fil, .scene-art .wash { transition: opacity 0.4s; }
+.scene.lamp-off .scene-lamp .lglow, .scene.lamp-off .scene-art .wash { opacity: 0; }
+.scene.lamp-off .scene-lamp .boff { opacity: 0.85; }
+.scene.lamp-off .scene-lamp .fil { opacity: 0.15; }
+.scene-dim { position: absolute; left: 0; top: 590px; width: 1600px; height: 320px; background: #0b0807; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.scene.lamp-off .scene-dim { opacity: 0.35; }

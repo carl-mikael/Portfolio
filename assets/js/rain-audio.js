@@ -2,14 +2,16 @@
 // (the gesture browsers require). No Web Audio graph.
 //
 // The file is the recorded loop from assets/audio/CREDITS.md, prepared offline: trimmed, tail
-// equal-power crossfaded into the head so it loops without a seam, filtered soft, and normalised
-// to -21 dBFS RMS. Played at volume 0.22 that is about -34 dBFS: quiet background.
+// crossfaded into the head for a seamless loop, low-passed hard (~2.5 kHz) so it sounds muffled,
+// as if heard through glass, and compressed so single drops never spike. -20 dBFS RMS in the file;
+// the default volume 0.12 plays it at about -38 dBFS. A slider next to the toggle sets the level.
 // Ogg Opus first (it loops without encoder gaps), MP3 for browsers without Opus.
 //
 // Projects open as overlays in the same document, so the sound keeps playing while one is open.
 (function () {
   var base = (document.currentScript && document.currentScript.src || location.href).replace(/js\/rain-audio\.js.*$/, "audio/");
-  var VOLUME = 0.22;
+  var VOLUME = 0.12;
+  try { var saved = parseFloat(localStorage.getItem("cafe-rain-vol")); if (saved >= 0 && saved <= 1) VOLUME = saved; } catch (e) {}
   var audio = document.createElement("audio");
   audio.loop = true;
   audio.preload = "none";
@@ -37,6 +39,12 @@
   }
   audio.addEventListener("error", function () { on = false; sync(); });
 
+  document.addEventListener("input", function (e) {
+    if (!e.target.matches || !e.target.matches("[data-rain-volume]")) return;
+    audio.volume = VOLUME = parseFloat(e.target.value);
+    try { localStorage.setItem("cafe-rain-vol", String(VOLUME)); } catch (err) {}
+  });
+  document.querySelectorAll("[data-rain-volume]").forEach(function (el) { el.value = VOLUME; });
   document.addEventListener("click", function (e) { // delegated: toggles inside overlays work too
     if (e.target.closest && e.target.closest("[data-rain-toggle]")) set(!on);
   });
