@@ -15,7 +15,7 @@ cv.pdf                     CV linked from every page
 
 ## Images
 
-The images still live on the old Lovable site. Run this once from the repository root to download them:
+The two UPBEAT images (`upbeat-poster.jpg`, `upbeat-smart-bench.png`) are stored on Lovable's image server, not in the Lovable repo. Run this once from the repository root to download them:
 
 ```
 sh fetch-images.sh
