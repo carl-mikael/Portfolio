@@ -1,7 +1,6 @@
 // Click-to-enlarge for images marked with data-zoom. The page works without this script.
 (function () {
-  var targets = document.querySelectorAll("[data-zoom]");
-  if (!targets.length) return;
+  // Delegated, so images added later (project overlays on the home page) work too.
 
   var box = document.createElement("div");
   box.className = "lightbox";
@@ -29,12 +28,12 @@
     if (lastFocus) lastFocus.focus();
   }
 
-  targets.forEach(function (el) {
-    el.addEventListener("click", function () {
-      var src = el.getAttribute("data-zoom") || (el.querySelector("img") || el).src;
-      var alt = (el.querySelector("img") || el).alt;
-      open(src, alt);
-    });
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-zoom]");
+    if (!el) return;
+    var src = el.getAttribute("data-zoom") || (el.querySelector("img") || el).src;
+    var alt = (el.querySelector("img") || el).alt;
+    open(src, alt);
   });
 
   box.addEventListener("click", function (e) {

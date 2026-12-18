@@ -1,0 +1,110 @@
+// Projects open full screen on top of the café, in the same document, so the rain sound keeps
+// playing. Content comes from the real project pages (projects/<name>/index.html), which also
+// work on their own for direct links, reloads and visitors without JavaScript.
+//
+// Flow: click on the monitor -> zoom into the screen -> fetch page -> show overlay.
+// The URL follows along (pushState), so Back closes the overlay and links can be shared.
+(function () {
+  var scene = window.CafeScene;
+  if (!scene || !window.fetch || !window.DOMParser) return;
+
+  var home = location.href.split("#")[0];
+  var overlay = document.createElement("div");
+  overlay.className = "project-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.hidden = true;
+  overlay.innerHTML =
+    '<header class="site-header"><div class="wrap">' +
+      '<div class="header-left"><button type="button" class="header-back" data-close>&larr; Back to the café</button></div>' +
+      '<nav class="nav" aria-label="Main">' +
+        '<a href="cv.pdf" target="_blank" rel="noopener">CV <span class="ext" aria-hidden="true">&#8599;</span></a>' +
+        '<button type="button" class="nav-btn rain-btn" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain</button>' +
+        '<button type="button" class="nav-btn" data-copy="calle.bergbom@gmail.com">Copy email</button>' +
+      "</nav></div></header>" +
+    '<div class="overlay-body"></div>';
+  document.body.appendChild(overlay);
+  var body = overlay.querySelector(".overlay-body");
+  var cache = {}, lastFocus = null, openUrl = null;
+
+  function isProject(url) { return /\/projects\/[a-z0-9-]+\/index\.html$/i.test(url.split("#")[0].split("?")[0]); }
+
+  function load(url) {
+    if (cache[url]) return Promise.resolve(cache[url]);
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var main = doc.querySelector("main"), footer = doc.querySelector("footer");
+      // make every relative URL absolute against the project page's own address
+      [main, footer].forEach(function (root) {
+        if (!root) return;
+        root.querySelectorAll("[src],[href],[data-zoom]").forEach(function (el) {
+          ["src", "href", "data-zoom"].forEach(function (a) {
+            var v = el.getAttribute(a);
+            if (v && !/^(#|mailto:|https?:)/.test(v)) el.setAttribute(a, new URL(v, url).href);
+          });
+        });
+      });
+      var data = { title: doc.title, html: (main ? main.innerHTML : "") + (footer ? footer.outerHTML : "") };
+      cache[url] = data;
+      return data;
+    });
+  }
+
+  function show(url, data, push) {
+    body.innerHTML = '<main class="overlay-main">' + data.html + "</main>";
+    body.scrollTop = 0;
+    overlay.hidden = false;
+    overlay.setAttribute("aria-label", data.title);
+    document.documentElement.classList.add("overlay-open");
+    scene.setPaused(true);
+    if (window.CafeRain) window.CafeRain.sync();
+    document.title = data.title;
+    if (push) history.pushState({ project: url }, "", url);
+    openUrl = url;
+    var h1 = body.querySelector("h1");
+    if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+  }
+
+  function open(url, push) {
+    var wasOpen = !overlay.hidden;
+    if (!wasOpen) lastFocus = document.activeElement;
+    var loading = load(url);
+    var go = function () {
+      loading.then(function (data) { show(url, data, push); })
+             .catch(function () { location.href = url; }); // fall back to the plain page
+    };
+    if (wasOpen) go(); else scene.zoomIn(go);
+  }
+
+  function close(pop) {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    body.innerHTML = "";
+    openUrl = null;
+    document.documentElement.classList.remove("overlay-open");
+    document.title = homeTitle;
+    scene.setPaused(false);
+    scene.zoomOut();
+    if (!pop) history.pushState({}, "", home);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  var homeTitle = document.title;
+
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest("[data-close]")) { e.preventDefault(); close(false); return; }
+    var a = e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.origin !== location.origin || !isProject(a.href)) return;
+    if (a.href === openUrl) { e.preventDefault(); return; }
+    e.preventDefault();
+    open(a.href, true);
+  });
+  document.addEventListener("keydown", function (e) { // capture phase: runs before the lightbox closes itself
+    if (e.key === "Escape" && !overlay.hidden && !document.querySelector(".lightbox.open")) close(false);
+  }, true);
+  window.addEventListener("popstate", function (e) {
+    var url = e.state && e.state.project;
+    if (url) open(url, false); else close(true);
+  });
+  history.replaceState({}, "", home);
+})();

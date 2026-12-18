@@ -1,7 +1,5 @@
 // Copy-to-clipboard for buttons with data-copy, with a short confirmation toast.
 (function () {
-  var buttons = document.querySelectorAll("[data-copy]");
-  if (!buttons.length) return;
 
   var toast = document.createElement("div");
   toast.className = "toast";
@@ -31,8 +29,10 @@
     return ok;
   }
 
-  buttons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
+  document.addEventListener("click", function (e) { // delegated: also covers buttons added later
+    var btn = e.target.closest && e.target.closest("[data-copy]");
+    if (!btn) return;
+    (function () {
       var text = btn.getAttribute("data-copy");
       var done = function () { show("Copied " + text); };
       var fail = function () {
@@ -44,6 +44,6 @@
       } else {
         fail();
       }
-    });
+    })();
   });
 })();

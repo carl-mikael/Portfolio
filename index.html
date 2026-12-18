@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=13">
+  <link rel="stylesheet" href="assets/css/site.css?v=14">
 </head>
 <body class="cafe">
   <h1 class="visually-hidden">Carl-Mikael Bergbom, game programmer</h1>
@@ -35,19 +35,31 @@
 
   <button type="button" class="rain-toggle floating" data-rain-toggle aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Rain sound</button>
 
-  <template data-laptop>
-    <div class="lt-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/carl-mikael-bergbom</span></div>
-    <div class="lt-body">
-      <p class="lt-name">Carl-Mikael Bergbom</p>
-      <p class="lt-role">Game programmer</p>
-      <nav aria-label="Projects">
-        <ul class="lt-projects">
-          <li><a data-zoom-link href="projects/engine/index.html"><b>Min-E</b><span>C++ engine · in progress</span></a></li>
-          <li><a data-zoom-link href="projects/upbeat/index.html"><b>UPBEAT</b><span>Enemy AI · Unreal</span></a></li>
-          <li><a data-zoom-link href="projects/sunbound/index.html"><b>Sunbound</b><span>Creature AI · Unreal</span></a></li>
-        </ul>
-      </nav>
-      <nav class="lt-links" aria-label="Contact">
+  <template data-screen>
+    <div class="ui-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/carl-mikael-bergbom</span></div>
+    <div class="ui-body">
+      <div class="ui-head">
+        <div>
+          <p class="ui-name">Carl-Mikael Bergbom</p>
+          <p class="ui-role">Game programmer</p>
+        </div>
+        <a class="ui-avatar" href="https://github.com/carl-mikael" target="_blank" rel="noopener" aria-label="GitHub profile">
+          <img src="https://github.com/carl-mikael.png?size=120" alt="" width="52" height="52">
+        </a>
+      </div>
+      <h2 class="ui-heading">Project highlights</h2>
+      <ul class="ui-projects">
+        <li><a href="projects/engine/index.html">
+          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="M4 7.4 12 12l8-4.6M12 12v9.2"/></svg></span>
+          <b>Min-E</b><span class="ui-tag">C++ engine · in progress</span></a></li>
+        <li><a href="projects/upbeat/index.html">
+          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="2.6"/><path d="M7.4 17c.6-2.8 2.4-4.3 4.6-4.3s4 1.5 4.6 4.3"/><circle cx="5" cy="10" r="1.9"/><path d="M1.8 18c.4-2 1.6-3.2 3.2-3.2"/><circle cx="19" cy="10" r="1.9"/><path d="M22.2 18c-.4-2-1.6-3.2-3.2-3.2"/></svg></span>
+          <b>UPBEAT</b><span class="ui-tag">Enemy AI · Unreal</span></a></li>
+        <li><a href="projects/sunbound/index.html">
+          <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span>
+          <b>Sunbound</b><span class="ui-tag">Creature AI · Unreal</span></a></li>
+      </ul>
+      <nav class="ui-links" aria-label="Contact">
         <a href="cv.pdf" target="_blank" rel="noopener">CV&nbsp;&#8599;</a>
         <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/" target="_blank" rel="noopener">LinkedIn&nbsp;&#8599;</a>
         <a href="https://github.com/carl-mikael" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a>
@@ -56,7 +68,10 @@
     </div>
   </template>
 
-  <script src="assets/js/scene.js?v=2"></script>
-  <script src="assets/js/site.js?v=13"></script>
+  <script src="assets/js/scene.js?v=3"></script>
+  <script src="assets/js/rain-audio.js?v=1"></script>
+  <script src="assets/js/overlay.js?v=1"></script>
+  <script src="assets/js/lightbox.js?v=14"></script>
+  <script src="assets/js/site.js?v=14"></script>
 </body>
 </html>
