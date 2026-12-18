@@ -76,6 +76,38 @@ a:focus-visible, button:focus-visible {
 }
 .header-back:hover { background: var(--ink); color: #fff; }
 
+.ext { font-size: 0.85em; margin-left: 1px; opacity: 0.55; }
+a:hover .ext { opacity: 1; }
+.nav-btn {
+  font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; white-space: nowrap;
+  padding: 6px 12px; border-radius: 8px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  transition: background 0.15s, color 0.15s;
+}
+.nav-btn:hover { background: var(--ink); color: #fff; }
+.nav { align-items: center; }
+
+.hero-contact {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; font-size: 15px;
+}
+.hero-contact a { color: var(--ink-2); text-decoration: none; }
+.hero-contact a:hover { color: var(--accent-ink); }
+.hero-contact .hero-email { color: var(--ink); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.hero-contact .hero-email:hover { text-decoration-color: currentColor; }
+.copy-btn {
+  font: 500 13px/1 var(--mono); cursor: pointer; color: var(--ink-2);
+  padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  margin-left: -8px;
+}
+.copy-btn:hover { border-color: var(--ink); color: var(--ink); }
+.hero-contact .divider { width: 1px; height: 16px; background: var(--line); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px);
+  background: var(--ink); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 8px;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 30;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
 /* Contact */
 .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .contact .email {
@@ -84,7 +116,7 @@ a:focus-visible, button:focus-visible {
 }
 .contact .email:hover { color: var(--accent-ink); }
 .contact-links { display: flex; gap: 22px; margin: 20px 0 0; font-size: 15px; }
-.contact-links a { color: var(--ink-2); }
+.contact-links a { color: var(--ink-2); text-decoration: none; }
 .contact-links a:hover { color: var(--accent-ink); }
 button.btn { font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; }
 
@@ -194,7 +226,7 @@ button.btn { font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; 
 .site-footer { border-top: 1px solid var(--line); padding: 36px 0 48px; margin-top: 24px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
 .site-footer p { margin: 0; font-size: 15px; color: var(--muted); }
-.site-footer nav { display: flex; gap: 20px; font-size: 15px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 15px; }
 .site-footer a { color: var(--ink-2); text-decoration: none; }
 .site-footer a:hover { color: var(--accent-ink); }
 
@@ -295,6 +327,8 @@ button.btn { font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; 
   .card-feature { grid-template-columns: minmax(0, 1fr); }
   .brand span { display: none; }
   .header-left .brand { display: none; }
+  .hero-contact .divider { display: none; }
+  .hero-contact { gap: 10px 20px; }
   .code-panel pre { font-size: 11.5px; }
   .card-feature .card-media { min-height: 0; aspect-ratio: 16 / 10; }
   .card-feature .card-body { padding: 24px; }
