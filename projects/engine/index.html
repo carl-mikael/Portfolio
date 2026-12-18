@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Game Engine – Carl-Mikael Bergbom</title>
+  <meta name="description" content="A game engine written from the ground up: indirect rendering, compute-shader culling in progress, memory arenas and a sparse-set ECS.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Custom Game Engine – Carl-Mikael Bergbom">
+  <meta property="og:description" content="Indirect rendering, compute-shader culling in progress, memory arenas and a sparse-set ECS.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">Carl-Mikael Bergbom <span>/ Game Programmer</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="../../#projects">Projects</a>
+        <a href="../../#about" class="hide-sm">About</a>
+        <a href="../../cv.pdf">CV</a>
+        <a href="mailto:calle.bergbom@gmail.com" class="hide-sm">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap-text">
+      <a class="back" href="../../#projects">All projects</a>
+
+      <div class="page-head">
+        <h1>Custom Game Engine</h1>
+        <p class="lede">My own engine, written from the ground up in the engine specialization course. The point is to understand what a commercial engine hides: how memory is handed out, how data is laid out, and how the GPU is fed.</p>
+      </div>
+
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Solo</dd></div>
+        <div><dt>Context</dt><dd>Futuregames course</dd></div>
+        <div><dt>Status</dt><dd>In progress</dd></div>
+        <div><dt>Language</dt><dd>C++</dd></div>
+      </dl>
+
+      <!-- Add a screenshot or a short clip of the engine running here when you have one:
+      <figure class="hero-img"><img src="../../assets/img/engine.jpg" alt="..." width="1600" height="900"></figure> -->
+
+      <div class="highlights">
+        <h2>Highlights</h2>
+        <ul>
+          <li>Indirect rendering: the draw commands go into a buffer the GPU reads, instead of one draw call per object.</li>
+          <li>Now moving culling to the GPU with a compute shader.</li>
+          <li>Simple memory arenas on top of Windows VirtualAlloc, written to learn how allocation works.</li>
+          <li>An Entity Component System that keeps component data packed together in memory.</li>
+        </ul>
+      </div>
+
+      <article class="article">
+        <h2>Rendering</h2>
+        <p>The renderer uses indirect drawing. Instead of issuing one draw call per object, the engine writes draw commands into a buffer and the GPU reads them from there. Right now those commands are built on the CPU.</p>
+        <p>The step I'm working on is GPU-driven culling. A compute shader decides which objects are visible and writes the draw commands itself, so the CPU no longer has to touch every object each frame to decide what gets drawn.</p>
+
+        <h2>Memory</h2>
+        <p>I wrote my own arena allocator on top of Windows VirtualAlloc. An arena hands out memory from one large block by moving an offset forward, and everything in it is released at once. It is a learning project rather than a finished allocator.</p>
+
+        <h2>Entity Component System</h2>
+        <p>The ECS is built from two arenas: one for bookkeeping and one for the components themselves. The components are stored packed, the way a sparse set works. A sparse array maps an entity to an index, and the dense array keeps the actual components next to each other so that systems can walk through them in order.</p>
+        <div class="diagram" role="img" aria-label="Diagram: an entity id looks up an index in the sparse array, which points into the dense, packed component array.">
+<pre><span class="c">// bookkeeping arena</span>
+entity id  <span class="k">──►</span>  sparse[id]  <span class="k">──►</span>  index
+                                  <span class="k">│</span>
+<span class="c">// component arena</span>                <span class="k">▼</span>
+dense:  [ c0 | c1 | c2 | c3 | c4 | ... ]   <span class="c">// packed, walked in order</span></pre>
+        </div>
+
+        <h2>Next</h2>
+        <p>Finishing the compute-shader culling.</p>
+      </article>
+
+      <nav class="next" aria-label="More projects">
+        <a class="right" href="../upbeat/"><span>Next project</span>UPBEAT</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Carl-Mikael Bergbom · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
+      <nav aria-label="Links">
+        <a href="https://github.com/carl-mikael">GitHub</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a>
+        <a href="../../cv.pdf">CV</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

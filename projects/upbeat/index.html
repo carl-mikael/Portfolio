@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPBEAT – Carl-Mikael Bergbom</title>
+  <meta name="description" content="Enemy AI, spawning and performance for around 200 enemies on screen in UPBEAT, a bullet heaven made in Unreal Engine.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="UPBEAT – Enemy AI and performance">
+  <meta property="og:description" content="Enemy AI, spawning and performance for around 200 enemies on screen, in Unreal Engine.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">Carl-Mikael Bergbom <span>/ Game Programmer</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="../../#projects">Projects</a>
+        <a href="../../#about" class="hide-sm">About</a>
+        <a href="../../cv.pdf">CV</a>
+        <a href="mailto:calle.bergbom@gmail.com" class="hide-sm">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap-text">
+      <a class="back" href="../../#projects">All projects</a>
+
+      <div class="page-head">
+        <h1>UPBEAT</h1>
+        <p class="lede">A bullet heaven with around 200 enemies on screen at once. I was responsible for the enemies: their behavior, spawning, performance, and how they looked in the level.</p>
+      </div>
+
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Enemy AI and performance</dd></div>
+        <div><dt>Engine</dt><dd>Unreal Engine</dd></div>
+        <div><dt>Code</dt><dd>C++, Blueprints</dd></div>
+        <div><dt>Version control</dt><dd>Diversion</dd></div>
+      </dl>
+
+      <figure class="hero-img portrait">
+        <img src="../../assets/img/upbeat-poster.jpg" alt="UPBEAT poster: a character with headphones and a boombox" width="1358" height="1920">
+      </figure>
+
+      <div class="highlights">
+        <h2>Highlights</h2>
+        <ul>
+          <li>Kept around 200 enemies running by choosing RVO avoidance over Mass and turning off collision between enemies.</li>
+          <li>Removed frame spikes from mass spawning by limiting spawns per frame and staggering AI activation.</li>
+          <li>Profiled with Unreal Insights and found that every State Tree was started twice, each start running an EQS query.</li>
+          <li>Built a two-slot Smart Object bench with Contextual Animation and Motion Warping.</li>
+        </ul>
+      </div>
+
+      <article class="article">
+        <h2>Enemy AI and designer tools</h2>
+        <p>I was responsible for the enemy AI: their behavior, spawning and despawning, performance, and making sure they worked in the level and looked as they should. I also wanted the designers to be able to tweak them easily, so I used one enemy class and made the different enemy types data-driven.</p>
+        <p>In the beginning, we didn't have a very clear idea of how each enemy would work. It took some time to figure that out and implement the behavior with State Trees. My teammates helped with the models, animations, damage feedback, drops, and setting up the train spawners. Being able to discuss the code and State Tree structure with them helped a lot.</p>
+
+        <h2>Crowd performance and spawning</h2>
+        <p>Having many enemies on screen while still giving them behavior was a challenge. I tested with around 200 characters and looked into different Unreal tools. I considered Mass, but I hadn't used it before, and our existing systems didn't fit that structure very well. I decided to use RVO avoidance. Turning off collision between enemies made a big difference to performance, and the avoidance still kept them from just walking through each other. We placed colliders where they shouldn't go instead of teleporting them back onto the navmesh, which looked strange.</p>
+        <p>I wrote a spawning subsystem that counted enemies and called their wake-up and sleep methods. I planned for pooling, but resetting the enemies was difficult because of how projectiles and their effects interacted with them. I decided to turn pooling off rather than add more complexity at that point. Later, spawning 50 enemies in the same frame turned out to be expensive, so I limited how many could spawn per frame instead.</p>
+        <p>Activating the controllers was also expensive, and it looked strange when everyone ran out of the train at exactly the same time. I added a random delay before activation, which helped performance and looked better. At first, enemies could die before their behavior started. I fixed that by preventing damage while they waited to activate inside the train or stairway.</p>
+
+        <h3>Profiling</h3>
+        <p>I hadn't profiled much in Unreal before, so learning Unreal Insights took some time. I used it to look at timings and call counts, and made a spreadsheet of spawning experiments with their frame time and FPS. It turned out that I was starting the State Trees twice, and each start ran an EQS query. I also found some functions I could optimize and learned that spawning 50 characters at once really was quite expensive.</p>
+
+        <h2>Smart bench interactions</h2>
+        <p>I made a bench that one enemy type could find and sit on. It was a Smart Object with two slots and had its own State Tree, which ran Contextual Animations using Motion Warping. I hadn't used those tools before, and finding examples that combined them the way we needed was difficult.</p>
+        <p>The hardest part was getting the enemy's State Tree and the bench's State Tree to work together. I needed the enemy to tell the bench when to play the exit animation, but I couldn't use the same event approach I normally used because the bench didn't use a State Tree component. After discussing it with teammates and trying different things, I used the enemy reference to communicate between them. The enemy's tree set a flag, and the bench's tree read it. I'm happy with how the bench enemies turned out, even though I still think there's more to learn about structuring this.</p>
+        <figure>
+          <img src="../../assets/img/upbeat-smart-bench.png" alt="The bench in Unreal Editor, showing its two Smart Object slots" width="1536" height="864" data-zoom loading="lazy">
+          <figcaption>The bench in Unreal Editor, showing its two Smart Object slots.</figcaption>
+        </figure>
+
+        <h2>Debugging</h2>
+        <p>The game worked in the editor, but a State Tree crashed when it started in the packaged game. I added logs to the tasks, then kept narrowing it down until I found the node that caused it. I replaced it with another node that took the same arguments and returned the same value, and that worked. I never confirmed why the original node failed.</p>
+        <p>The bench enemies also sometimes stopped working properly after an interaction. I used the Rewind Debugger to look at State Tree transitions and events, but that didn't show me the cause. I later found that I was handling an event in a task that was no longer active. Another issue was a task setting that kept resetting when I reopened Unreal. After trying several fixes, I made two versions of the task with the settings hardcoded, which worked.</p>
+
+        <h2>Reflection</h2>
+        <p>I think the enemies turned out well, but my workflow could have been better. I tested and fixed a lot of things quite late. It would have helped to draw out how enemy initialization worked, because the order of configuration, health setup, controller activation, and State Tree startup became difficult to keep track of.</p>
+        <p>I learned that pooling is worth planning for early if many characters need to spawn at once. Next time, I might try MassEntity, but I'd need to learn it and build the project around it from the start. I also started commenting on delays more, because their purpose isn't always obvious from the code around them. Where possible, I'd rather use an event to say that something has finished initializing.</p>
+        <p>Studying an Unreal sample project helped me understand Smart Objects and Contextual Animation. I should have looked at examples earlier, and I'll do that next time I learn a new tool. Overall, I'm very happy with the game. It turned out better than I expected, and having teammates I could discuss ideas with made a big difference.</p>
+      </article>
+
+      <nav class="next" aria-label="More projects">
+        <a href="../engine/"><span>Previous project</span>Custom Game Engine</a>
+        <a class="right" href="../sunbound/"><span>Next project</span>Sunbound</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Carl-Mikael Bergbom · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
+      <nav aria-label="Links">
+        <a href="https://github.com/carl-mikael">GitHub</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a>
+        <a href="../../cv.pdf">CV</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../../assets/js/lightbox.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunbound – Carl-Mikael Bergbom</title>
+  <meta name="description" content="Creature AI for Sunbound, a third-person puzzle platformer in Unreal Engine 5.7: custom detection and target selection, StateTree behavior and a custom EQS test in C++.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sunbound – Creature AI">
+  <meta property="og:description" content="Custom detection and target selection, StateTree behavior and a custom EQS test in C++, in Unreal Engine 5.7.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">Carl-Mikael Bergbom <span>/ Game Programmer</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="../../#projects">Projects</a>
+        <a href="../../#about" class="hide-sm">About</a>
+        <a href="../../cv.pdf">CV</a>
+        <a href="mailto:calle.bergbom@gmail.com" class="hide-sm">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap-text">
+      <a class="back" href="../../#projects">All projects</a>
+
+      <div class="page-head">
+        <h1>Sunbound</h1>
+        <p class="lede">A third-person puzzle platformer where you play as Milo and have to stay in the light. As the sun moves, the shadows change, so you plan your route to keep Milo powered. I built the AI for the game's three creatures.</p>
+      </div>
+
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Creature AI, Programming Lead</dd></div>
+        <div><dt>Duration</dt><dd>7 weeks, team of 10</dd></div>
+        <div><dt>Engine</dt><dd>Unreal Engine 5.7</dd></div>
+        <div><dt>Code</dt><dd>C++, Blueprints</dd></div>
+      </dl>
+
+      <figure class="hero-img">
+        <img src="../../assets/img/sunbound.jpg" alt="Sunbound: Milo in a beam of sunlight" width="1448" height="815">
+      </figure>
+
+      <div class="highlights">
+        <h2>Highlights</h2>
+        <ul>
+          <li>Built the Plant, Lizard and Deer AI with State Tree, including their animations, SFX and VFX.</li>
+          <li>Wrote my own Detection component when Unreal's Perception couldn't look upward, with targets chosen through Gameplay Tags.</li>
+          <li>Separated detection from target selection: a Target component picks a focus from tag priorities and tells the State Tree through events.</li>
+          <li>Wrote a custom EQS test in C++ so the Lizard finds a spot to push the player into shadow or off a cliff.</li>
+        </ul>
+      </div>
+
+      <article class="article">
+        <h2>My role and our process</h2>
+        <p>We made Sunbound in 7 weeks as a group project at Futuregames. We used Unreal Engine 5.7, C++ and Blueprints, with Perforce for version control, Jira for tasks, Miro for context, and Discord for communication.</p>
+        <p>I took on the Programming Lead role. Since we were only three programmers, it was mostly about keeping our scope reasonable and making sure the essential tasks had someone assigned. When a new programming task came up, I brought it up with the others, and we decided together who would work on it. The scope left me time to focus on the AI.</p>
+
+        <h2>Creature AI</h2>
+        <p>My main responsibility was the Plant, Lizard, and Deer. I implemented their logic and behavior, and integrated their animations, SFX, and VFX. I hadn't worked with AI in Unreal Engine before, so I started by researching the available tools and learning State Tree while prototyping the creatures in my own level.</p>
+        <p>Once they had basic functionality, I checked with the designers to see if they behaved as intended. They pointed out things to change and tested the creatures in the level. That showed me bugs I had missed in my own test level, like the Plant targeting resources on the ground instead of just the player. I started testing in the actual map more as it took shape.</p>
+
+        <h2>Detection and target selection</h2>
+        <p>I noticed that Unreal's Perception component couldn't look up the way I needed it to. I couldn't find a simple fix, so I wrote my own Detection component. This also let me integrate Gameplay Tags and make it easy to choose which kinds of targets each creature should detect.</p>
+        <p>I then made a separate Target component. It picked a target from the ones available, using a data asset with priorities based on Gameplay Tags. When the focused target changed, it sent an event to the State Tree so the creature could change its behavior. I liked this structure because detection and target selection stayed separate, and the code was quite simple.</p>
+        <div class="diagram" role="img" aria-label="Diagram: the Detection component finds targets, the Target component picks a focus by tag priority, and an event tells the State Tree to change behavior.">
+<pre>Detection     <span class="c">// range check, filtered by Gameplay Tags</span>
+    <span class="k">│</span>  targets in range
+    <span class="k">▼</span>
+Target        <span class="c">// picks a focus from tag priorities (data asset)</span>
+    <span class="k">│</span>  event: focus changed
+    <span class="k">▼</span>
+State Tree    <span class="c">// switches behavior for that kind of target</span></pre>
+        </div>
+        <p>At first, detection used line of sight. After testing it in the map, we decided that just using range worked better. Target selection reevaluated the available targets when perception updated.</p>
+
+        <h2>The Lizard's push behavior</h2>
+        <p>A designer suggested that the Lizard could push the player into shadow. I thought that sounded like a fun challenge, and it gave me a reason to write more C++. I made a custom EQS test to find a good position for the Lizard to stand in before pushing.</p>
+        <p>The test looked for a position that would let it push the player into shadow or down a cliff. If neither was available, it could just push the player away. The query ran as part of the Lizard's State Tree. I also started on special behavior for when the player held fruit, but I didn't have time to finish it, so I disabled it.</p>
+
+        <h2>Animation and other fixes</h2>
+        <p>I also created the IK for the Plant when that work wasn't completed by an animator. Apart from the AI, I mostly helped with smaller things and fixed issues as they came up. The day before the jury, for example, the ship's glass was almost invisible. A teammate and I turned a water texture into a windshield material, even though neither of us knew much about materials.</p>
+
+        <h2>Reflection</h2>
+        <p>It took me almost the whole project for State Tree to click, and I still felt there was more to learn. Before using it again, I wanted to look more at how other people structure their trees and how to use them with C++.</p>
+        <p>I also realized that I hadn't communicated enough with the animation and VFX teammates. I often didn't know when new assets were ready. When I noticed the gap, I showed them the creatures to give more context to their work. Next time, I'd do that earlier and test simpler versions in the actual level sooner. Overall, I'm happy with the project and everything I got to learn.</p>
+
+        <h2>Gallery</h2>
+        <div class="gallery">
+          <button type="button" data-zoom="../../assets/img/sunbound-1.jpg"><img src="../../assets/img/sunbound-1.jpg" alt="Sunbound screenshot 1" loading="lazy"></button>
+          <button type="button" data-zoom="../../assets/img/sunbound-2.jpg"><img src="../../assets/img/sunbound-2.jpg" alt="Sunbound screenshot 2" loading="lazy"></button>
+          <button type="button" data-zoom="../../assets/img/sunbound-3.jpg"><img src="../../assets/img/sunbound-3.jpg" alt="Sunbound screenshot 3" loading="lazy"></button>
+          <button type="button" data-zoom="../../assets/img/sunbound-4.jpg"><img src="../../assets/img/sunbound-4.jpg" alt="Sunbound screenshot 4" loading="lazy"></button>
+          <button type="button" data-zoom="../../assets/img/sunbound-5.jpg"><img src="../../assets/img/sunbound-5.jpg" alt="Sunbound screenshot 5" loading="lazy"></button>
+          <button type="button" data-zoom="../../assets/img/sunbound-6.jpg"><img src="../../assets/img/sunbound-6.jpg" alt="Sunbound screenshot 6" loading="lazy"></button>
+        </div>
+
+        <h2>The team</h2>
+        <div class="team">
+          <div>
+            <h3>Game design</h3>
+            <ul>
+              <li>Damon Richard Nichols, Project Lead, Gameplay Design</li>
+              <li>Simon Hansson, Gameplay and System Design</li>
+              <li>Simon Aghed Luterkort, Level and Narrative Design</li>
+              <li>Björn Schaefer, Level and Narrative Design</li>
+            </ul>
+            <h3>Programming</h3>
+            <ul>
+              <li class="me">Carl-Mikael Bergbom, Programming Lead, Creature AI</li>
+              <li>Rasmus Eriksson, Tools, Systems</li>
+              <li>Mario Doka, Generalist</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Animation and VFX</h3>
+            <ul>
+              <li>Kevin Bragg, Art Lead, Animation</li>
+              <li>Nina Khadiri, VFX, Cinematics</li>
+              <li>Strahinja Dobrosavljevic, Animation</li>
+            </ul>
+            <h3>Audio</h3>
+            <ul>
+              <li>Damon Richard Nichols, Sound Design</li>
+              <li>Frederick Mobacker, Voice of MILO and RO-BN</li>
+              <li>Music from Uppbeat.io: AVBE, Simon Folwar, Abstract Aprils</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <nav class="next" aria-label="More projects">
+        <a href="../upbeat/"><span>Previous project</span>UPBEAT</a>
+        <a class="right" href="../yumeko/"><span>Next project</span>Yumeko</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Carl-Mikael Bergbom · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
+      <nav aria-label="Links">
+        <a href="https://github.com/carl-mikael">GitHub</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a>
+        <a href="../../cv.pdf">CV</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../../assets/js/lightbox.js" defer></script>
+</body>
+</html>

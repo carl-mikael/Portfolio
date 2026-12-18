@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carl-Mikael Bergbom – Game Programmer</title>
+  <meta name="description" content="Game programmer studying at Futuregames. C++, engine and low-level programming, game AI in Unreal Engine. Looking for an LIA internship.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Carl-Mikael Bergbom – Game Programmer">
+  <meta property="og:description" content="C++, engine and low-level programming, game AI in Unreal Engine. Looking for an LIA internship.">
+  <!-- After publishing, add the full URL of a preview image:
+  <meta property="og:image" content="https://YOUR-SITE/assets/img/og.jpg"> -->
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">Carl-Mikael Bergbom <span>/ Game Programmer</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#projects">Projects</a>
+        <a href="#about" class="hide-sm">About</a>
+        <a href="cv.pdf">CV</a>
+        <a href="mailto:calle.bergbom@gmail.com" class="hide-sm">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <p class="eyebrow">Game Programming · Futuregames</p>
+      <h1>Carl-Mikael Bergbom</h1>
+      <p class="lede">I write C++ for games and engines. I'm happiest close to the hardware, working with memory, data structures and algorithms. Right now I'm building my own game engine.</p>
+      <p class="status">Looking for an LIA internship</p>
+      <div class="hero-links">
+        <a class="btn btn-primary" href="#projects">View projects</a>
+        <a class="btn btn-ghost" href="cv.pdf">Download CV</a>
+        <a class="btn btn-ghost" href="mailto:calle.bergbom@gmail.com">Email me</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">Projects</h2>
+        <p>C++ · Unreal Engine · low-level</p>
+      </div>
+
+      <div class="projects">
+        <a class="card card-feature" href="projects/engine/">
+          <div class="card-media">
+            <div class="code-panel" aria-hidden="true">
+<pre><span class="c">// one frame, roughly</span>
+<span class="k">update</span>   ECS, components in a <span class="t">sparse set</span>
+<span class="k">memory</span>   arenas on <span class="t">VirtualAlloc</span>
+<span class="k">cull</span>     <span class="n">compute shader</span>   <span class="c">// in progress</span>
+<span class="k">draw</span>     <span class="n">indirect draw commands</span></pre>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="role">Solo · Engine specialization course · In progress</p>
+            <h3>Custom Game Engine</h3>
+            <p>My own engine, written from the ground up to learn how memory, rendering and data layout work below the level of a commercial engine.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>C++</li><li>Indirect rendering</li><li>Compute shaders</li><li>Memory arenas</li><li>ECS</li>
+            </ul>
+            <span class="more">Read about the engine</span>
+          </div>
+        </a>
+
+        <a class="card" href="projects/upbeat/">
+          <div class="card-media">
+            <img src="assets/img/upbeat-poster.jpg" alt="UPBEAT poster: a character with headphones and a boombox" width="1358" height="1920" style="object-position: center 22%;" loading="lazy">
+          </div>
+          <div class="card-body">
+            <p class="role">Enemy AI and performance</p>
+            <h3>UPBEAT</h3>
+            <p>A bullet heaven with around 200 enemies on screen. I owned the enemies: their AI, spawning and performance.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>Unreal Engine</li><li>C++</li><li>StateTree</li><li>Unreal Insights</li>
+            </ul>
+            <span class="more">Read more</span>
+          </div>
+        </a>
+
+        <a class="card" href="projects/sunbound/">
+          <div class="card-media">
+            <img src="assets/img/sunbound.jpg" alt="Sunbound: Milo stands in a beam of sunlight" width="1448" height="815" loading="lazy">
+          </div>
+          <div class="card-body">
+            <p class="role">Creature AI · Programming Lead</p>
+            <h3>Sunbound</h3>
+            <p>A third-person puzzle platformer where you have to stay in the light. I built the AI for its three creatures.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>Unreal Engine 5.7</li><li>C++</li><li>StateTree</li><li>EQS</li>
+            </ul>
+            <span class="more">Read more</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="also" aria-labelledby="also-title">
+      <div class="section-head">
+        <h2 id="also-title">Also</h2>
+        <p>Earlier projects</p>
+      </div>
+      <ul class="facts">
+        <li><span>Yumeko</span><span><a href="projects/yumeko/">2.5D puzzle platformer for the Xbox Adaptive Controller</a> · Unity, C# · 3 weeks</span></li>
+      </ul>
+    </section>
+
+    <section class="section wrap" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 id="about-title">About</h2>
+        <p>Linköping / Stockholm</p>
+      </div>
+      <div class="about">
+        <div>
+          <p>I'm a logic lover and programmer who enjoys figuring out how things work under the hood. In my spare time I keep coding and nerding out over new techniques, especially data structures and algorithms.</p>
+          <p>I study Game Programming at Futuregames. The engine specialization course has me thinking much more about memory and low-level programming, and that is the kind of work I want to do during my LIA internship.</p>
+        </div>
+        <ul class="facts">
+          <li><span>Studying</span><span>Game Programming, Futuregames (since 2025)</span></li>
+          <li><span>Looking for</span><span>LIA internship</span></li>
+          <li><span>Interests</span><span>Low-level code, engines, data structures and algorithms</span></li>
+          <li><span>Languages</span><span>C++, C#, Python</span></li>
+          <li><span>Speaks</span><span>Swedish, English</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Carl-Mikael Bergbom · <a href="mailto:calle.bergbom@gmail.com">calle.bergbom@gmail.com</a></p>
+      <nav aria-label="Links">
+        <a href="https://github.com/carl-mikael">GitHub</a>
+        <a href="https://www.linkedin.com/in/carl-mikael-bergbom-809421227/">LinkedIn</a>
+        <a href="cv.pdf">CV</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
