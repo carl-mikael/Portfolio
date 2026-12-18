@@ -32,97 +32,72 @@
   function pts(list) { return list.map(function (p) { return f(p[0]) + "," + f(p[1]); }).join(" "); }
 
   // ================= outside: Japanese garden =================
-  // ---- rainy back alley, low colour ----
-  // Simple pinhole perspective. X: metres right of the alley's centre line, Y: metres below eye
-  // level, k = focal/depth (larger = nearer). Walls at X = +-4, ground at Y = 2.5.
-  var VP = { x: 800, y: 200 };
-  function P3(X, Y, k) { return [VP.x + X * k, VP.y + Y * k]; }
-  function q3(a, b, c, d) { return pts([P3.apply(null, a), P3.apply(null, b), P3.apply(null, c), P3.apply(null, d)]); }
-  var KN = 170, KF = 45;                 // near (at our window) and far end of the alley
-  function wallQuad(X, Y0, Y1, k0, k1, fill, extra) { // a rectangle lying in a wall plane
-    return '<polygon points="' + q3([X, Y0, k0], [X, Y0, k1], [X, Y1, k1], [X, Y1, k0]) + '" fill="' + fill + '"' + (extra || "") + "/>";
-  }
-  function wall(X, seed) {
-    var r = rnd(seed), out = '<polygon points="' + q3([X, -12, KN], [X, -12, KF], [X, 2.5, KF], [X, 2.5, KN]) + '" fill="url(#' + (X < 0 ? "wallL" : "wallR") + ')"/>';
-    // brick courses and a few stained panels
-    var lines = "";
-    for (var Y = -11.5; Y < 2.5; Y += 0.32) lines += "M" + pts([P3(X, Y, KN)]).replace(",", " ") + " L" + pts([P3(X, Y, KF)]).replace(",", " ");
-    out += '<path d="' + lines + '" stroke="#000" stroke-opacity="0.12" stroke-width="0.8"/>';
-    for (var i = 0; i < 6; i++) {
-      var k0 = KF + r() * (KN - KF), k1 = Math.max(KF, k0 - 10 - r() * 30), y0 = -10 + r() * 9;
-      out += wallQuad(X, y0, y0 + 1.5 + r() * 4, k0, k1, r() < 0.5 ? "#000" : "#fff", ' opacity="' + f(0.04 + r() * 0.05) + '"');
+  // ---- narrow side street seen side-on: a facade parallel to the window, the street running
+  // left to right in front of it, the bike parked along the kerb. Low colour, wet greys. ----
+  var KERB = 424; // stage y where the pavement meets the road; the road runs to the bottom of the glass
+  function rect(x, y, w, h, fill, extra) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="' + fill + '"' + (extra || "") + "/>"; }
+  function windowRow(seed, x0, x1, y, h, w, gap, lit) {
+    var r = rnd(seed), out = "";
+    for (var x = x0; x + w <= x1; x += w + gap) {
+      var on = r() < lit;
+      out += rect(x - 4, y - 4, w + 8, h + 8, "#474b50") +                        // frame recess
+             rect(x, y, w, h, on ? "#a39985" : "#24272b", on ? ' opacity="0.9"' : "") +
+             rect(x + w / 2 - 1, y, 2, h, "#3a3e43") +                           // mullion
+             rect(x - 8, y + h + 4, w + 16, 5, "#7a7f84");                        // sill
+      if (!on && r() < 0.4) out += rect(x, y, w, h * (0.25 + r() * 0.4), "#4e5358");       // blind
+      if (on && r() < 0.5) out += rect(x + 4, y + h * 0.5, w - 8, h * 0.5, "#6f6857", ' opacity="0.7"'); // curtain
     }
-    // windows: dark glass, a couple dimly lit, with sills
-    [[112, 96], [80, 70], [60, 54]].forEach(function (kk, j) {
-      [-8.6, -5.2, -1.9].forEach(function (Y, m) {
-        var lit = r() < 0.22;
-        out += wallQuad(X, Y, Y + 1.7, kk[0], kk[1], lit ? "#9d927c" : "#1f2226", lit ? ' opacity="0.75"' : "") +
-               wallQuad(X, Y + 1.7, Y + 1.85, kk[0] + 1.5, kk[1] - 1.5, "#6d7176");
-        if (!lit && r() < 0.5) out += wallQuad(X, Y, Y + 0.7, kk[0], kk[1], "#54595f", ' opacity="0.5"'); // half-drawn blind
-      });
-    });
-    // downpipe
-    var kp = X < 0 ? 118 : 96;
-    out += '<path d="M' + pts([P3(X, -12, kp)]).replace(",", " ") + " L" + pts([P3(X, 2.5, kp)]).replace(",", " ") + '" stroke="#3b3f44" stroke-width="' + f(0.16 * kp) + '"/>';
     return out;
   }
-  function fireEscape(X) { // steel landings and a ladder on the right-hand wall
-    var out = "", d = X > 0 ? -1 : 1, k0 = 122, k1 = 84;
-    [-6.9, -3.5].forEach(function (Y) {
-      var a = [X, Y, k0], b = [X, Y, k1], c = [X + d * 1.2, Y, k1], e = [X + d * 1.2, Y, k0];
-      out += '<polygon points="' + q3(a, b, c, e) + '" fill="#2b2e32"/>';
-      var rail = "";
-      [0, 0.35, 0.7, 1].forEach(function (t) { var kk = k0 + (k1 - k0) * t; rail += "M" + P3(X + d * 1.2, Y, kk).join(" ") + " L" + P3(X + d * 1.2, Y - 1, kk).join(" "); });
-      rail += "M" + P3(X + d * 1.2, Y - 1, k0).join(" ") + " L" + P3(X + d * 1.2, Y - 1, k1).join(" ") + "M" + P3(X + d * 1.2, Y - 0.5, k0).join(" ") + " L" + P3(X + d * 1.2, Y - 0.5, k1).join(" ");
-      out += '<path d="' + rail + '" stroke="#24272b" stroke-width="2.2" fill="none"/>';
-    });
-    var lad = "";
-    for (var t = 0; t <= 1.001; t += 0.125) { var yy = -3.5 + t * 3.4, kk = 100 + t * 10; lad += "M" + P3(X + d * 0.3, yy, kk).join(" ") + " L" + P3(X + d * 0.9, yy, kk).join(" "); }
-    lad += "M" + P3(X + d * 0.3, -3.5, 100).join(" ") + " L" + P3(X + d * 0.3, -0.1, 110).join(" ") + "M" + P3(X + d * 0.9, -3.5, 100).join(" ") + " L" + P3(X + d * 0.9, -0.1, 110).join(" ");
-    out += '<path d="' + lad + '" stroke="#26292d" stroke-width="2" fill="none"/>';
-    return out;
+  function shutter(x, y, w, h) { // rolled-down shop shutter
+    var out = rect(x - 10, y - 18, w + 20, 18, "#3c4045") + rect(x, y, w, h, "#81868b"), l = "";
+    for (var yy = y + 6; yy < y + h; yy += 6) l += "M" + x + " " + yy + " h" + w;
+    return out + '<path d="' + l + '" stroke="#5f6469" stroke-width="1.5"/>' + rect(x, y + h - 6, w, 6, "#5d6267");
   }
-  function acUnit(X, Y, k) { // box sticking out of a wall
-    var d = X > 0 ? -1 : 1, w = 0.7, k1 = k - 6;
-    return '<polygon points="' + q3([X, Y, k], [X + d * w, Y, k], [X + d * w, Y + 0.6, k], [X, Y + 0.6, k]) + '" fill="#7b8085"/>' +
-           '<polygon points="' + q3([X + d * w, Y, k], [X + d * w, Y, k1], [X + d * w, Y + 0.6, k1], [X + d * w, Y + 0.6, k]) + '" fill="#62676c"/>' +
-           '<polygon points="' + q3([X, Y, k], [X, Y, k1], [X + d * w, Y, k1], [X + d * w, Y, k]) + '" fill="#8e9398"/>';
+  function door(x, y) {
+    return rect(x - 34, y - 26, 128, 12, "#2f3236") +                                  // small awning
+           rect(x, y, 60, KERB - 10 - y, "#2b2e32") + rect(x + 8, y + 10, 44, 46, "#9d937e", ' opacity="0.7"') +
+           rect(x - 6, KERB - 10, 72, 10, "#6c7176");
+  }
+  function acUnit(x, y) {
+    var l = "";
+    for (var i = 0; i < 5; i++) l += "M" + (x + 8) + " " + (y + 8 + i * 7) + " h44";
+    return rect(x, y, 60, 44, "#868b90") + '<path d="' + l + '" stroke="#62676c" stroke-width="2"/>' + rect(x - 4, y + 44, 68, 4, "#5c6166");
   }
   function alley() {
-    var r = rnd(5), out = '<rect x="160" y="-300" width="1280" height="905" fill="url(#overcast)"/>';
-    // far side: the cross street, a block of flats through the mist
-    var kb = 30, bx0 = P3(-7, -14, kb), bx1 = P3(7, 2.5, kb);
-    out += '<rect x="' + f(bx0[0]) + '" y="' + f(bx0[1]) + '" width="' + f(bx1[0] - bx0[0]) + '" height="' + f(bx1[1] - bx0[1]) + '" fill="#959a9f"/>';
-    for (var wy = -13; wy < 1.5; wy += 1.6) for (var wx = -6.5; wx < 6.5; wx += 1.3) {
-      var p = P3(wx, wy, kb);
-      out += '<rect x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(0.7 * kb) + '" height="' + f(0.9 * kb) + '" fill="' + (r() < 0.12 ? "#b9b09a" : "#7d8288") + '"/>';
-    }
-    var g = P3(-7, 2.5, kb);
-    out += '<rect x="' + f(g[0]) + '" y="' + f(g[1]) + '" width="' + f(14 * kb) + '" height="' + f(3 * kb) + '" fill="#5c6166"/>';
-    out += '<rect x="160" y="-300" width="1280" height="905" fill="url(#mistband)"/>';
-    // ground: wet asphalt, reflections, a manhole and puddles
-    out += '<polygon points="' + q3([-4, 2.5, KN * 1.4], [-4, 2.5, KF], [4, 2.5, KF], [4, 2.5, KN * 1.4]) + '" fill="url(#asphalt)"/>';
-    out += '<g filter="url(#blur6)" opacity="0.5">' +
-      '<polygon points="' + q3([-1.2, 2.5, 50], [1.2, 2.5, 50], [1.6, 2.5, 120], [-1.6, 2.5, 120]) + '" fill="#9aa0a6"/>' +
-      '<polygon points="' + q3([2.7, 2.5, 60], [3.4, 2.5, 60], [3.6, 2.5, 130], [2.6, 2.5, 130]) + '" fill="#a69d88" opacity="0.6"/></g>';
-    [[-1.8, 70, 1.4], [1.9, 92, 1.1], [-0.6, 128, 1.9], [2.6, 150, 1.3]].forEach(function (pd) {
-      var c = P3(pd[0], 2.5, pd[1]);
-      out += '<ellipse cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" rx="' + f(pd[2] * pd[1] * 0.6) + '" ry="' + f(pd[2] * pd[1] * 0.09) + '" fill="#8d949a" opacity="0.35"/>';
+    var r = rnd(5), out = "";
+    // two buildings side by side, slightly different concrete, a drainpipe at the seam
+    out += rect(160, -300, 600, 730, "url(#facadeA)") + rect(760, -300, 680, 730, "url(#facadeB)");
+    var joints = ""; // panel joints
+    for (var y = -260; y < 400; y += 132) joints += "M160 " + y + " H1440";
+    for (var x = 220; x < 1440; x += 170) joints += "M" + x + " -300 V400";
+    out += '<path d="' + joints + '" stroke="#000" stroke-opacity="0.09" stroke-width="1.2"/>';
+    // stains running down under the sills
+    for (var i = 0; i < 26; i++) { var sx = 170 + r() * 1260, sy = -280 + r() * 560; out += rect(sx, sy, 10 + r() * 22, 40 + r() * 120, "#2a2d31", ' opacity="' + f(0.05 + r() * 0.06) + '"'); }
+    // floors
+    [[-250, 56], [-120, 56], [10, 56], [140, 56]].forEach(function (row, j) {
+      out += windowRow(20 + j, 200, 740, row[0], row[1], 58, 46, 0.18) + windowRow(30 + j, 800, 1430, row[0] + 6, row[1] - 4, 70, 52, 0.18);
+      out += rect(160, row[0] + row[1] + 18, 1280, 5, "#6b7075", ' opacity="0.6"'); // floor ledge
     });
-    var mh = P3(0.4, 2.5, 105);
-    out += '<ellipse cx="' + f(mh[0]) + '" cy="' + f(mh[1]) + '" rx="' + f(0.45 * 105) + '" ry="' + f(0.08 * 105) + '" fill="#2c2f33"/>';
-    // walls, details
-    out += wall(-4, 11) + wall(4, 12) + fireEscape(4) + acUnit(-4, -4.4, 140) + acUnit(-4, -7.6, 88) + acUnit(4, -9.5, 150) + acUnit(4, 0.4, 66);
-    // a small dim sign over a back door on the left, muted
-    out += wallQuad(-4, -0.2, 2.5, 82, 74, "#3a3e43") + wallQuad(-4, -1.1, -0.4, 84, 72, "#8a8270", ' opacity="0.8"');
-    // overhead cables sagging between the walls
-    [[90, -9.5], [64, -10.5], [130, -8.2], [52, -7.4]].forEach(function (c, i) {
-      var A = P3(-4, c[1], c[0]), B = P3(4, c[1] - 0.4 + i * 0.2, c[0]);
-      out += '<path d="M' + f(A[0]) + " " + f(A[1]) + " Q" + f((A[0] + B[0]) / 2) + " " + f(Math.max(A[1], B[1]) + 0.9 * c[0]) + " " + f(B[0]) + " " + f(B[1]) + '" stroke="#1e2124" stroke-width="1.4" fill="none"/>';
+    out += rect(752, -300, 14, 720, "#3b3f44") + rect(749, 240, 20, 8, "#3b3f44") + rect(749, 60, 20, 8, "#3b3f44");
+    // street level: shops shuttered for the night, a lit back door, meters, a vending machine
+    out += rect(160, 250, 1280, 12, "#2f3236");
+    out += shutter(220, 272, 300, KERB - 282) + shutter(880, 272, 320, KERB - 282);
+    out += door(1268, 290);
+    out += rect(560, 296, 120, 118, "#4b4f54") + rect(568, 304, 104, 70, "#7d8a8c", ' opacity="0.75"') + rect(580, 384, 80, 14, "#2b2e32"); // vending machine, muted
+    out += acUnit(1330, 120) + acUnit(820, -16) + acUnit(380, 120);
+    out += rect(820, 300, 26, 36, "#9a9ea2") + rect(852, 300, 26, 36, "#9a9ea2"); // electricity meters
+    // cables strung along the facade
+    out += '<g stroke="#1e2124" stroke-width="1.6" fill="none"><path d="M160 228 Q460 262 760 236 T1440 230"/><path d="M160 236 Q500 278 820 246 T1440 244"/><path d="M160 -60 Q600 -20 1000 -50 T1440 -40"/></g>';
+    // pavement and kerb
+    out += rect(160, 414, 1280, 10, "#7a7f84") + rect(160, KERB, 1280, 8, "#5a5f64");
+    // road: wet asphalt with blurred reflections of lit windows and the door
+    out += rect(160, KERB + 8, 1280, 605 - KERB - 8, "url(#asphalt)");
+    out += '<g filter="url(#blur6)" opacity="0.45">' + rect(1276, 440, 44, 150, "#a39985") + rect(568, 440, 104, 90, "#7d8a8c") + rect(880, 440, 320, 30, "#81868b", ' opacity="0.4"') + "</g>";
+    [[330, 470, 120], [700, 520, 90], [1250, 500, 140], [960, 560, 110]].forEach(function (pd) {
+      out += '<ellipse cx="' + pd[0] + '" cy="' + pd[1] + '" rx="' + pd[2] + '" ry="' + f(pd[2] * 0.08) + '" fill="#9aa0a6" opacity="0.28"/>';
     });
-    // one bare bulb on a bracket at the far end, the only warm light outside
-    var lb = P3(3.6, -2.6, 58);
-    out += '<circle cx="' + f(lb[0]) + '" cy="' + f(lb[1]) + '" r="70" fill="url(#lanternglow)" opacity="0.5"/><circle cx="' + f(lb[0]) + '" cy="' + f(lb[1]) + '" r="3.5" fill="#f3dfb6"/>';
+    out += '<path d="M160 520 H1440" stroke="#8f9499" stroke-width="3" stroke-dasharray="40 30" opacity="0.25"/>';
     return out;
   }
   function glassDrops() {
@@ -217,8 +192,8 @@
   '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c120c"/><stop offset="1" stop-color="#3a2519"/></linearGradient>' +
   '<linearGradient id="overcast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ea3a8"/><stop offset="1" stop-color="#7d8288"/></linearGradient>' +
   '<linearGradient id="mistband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bec2" stop-opacity="0"/><stop offset="0.55" stop-color="#c3c7cb" stop-opacity="0.55"/><stop offset="0.72" stop-color="#b9bec2" stop-opacity="0"/></linearGradient>' +
-  '<linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26292d"/><stop offset="0.7" stop-color="#3f4348"/><stop offset="1" stop-color="#6e7378"/></linearGradient>' +
-  '<linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#2c2f33"/><stop offset="0.7" stop-color="#464a4f"/><stop offset="1" stop-color="#74797e"/></linearGradient>' +
+  '<linearGradient id="facadeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f64"/><stop offset="1" stop-color="#4a4e53"/></linearGradient>' +
+  '<linearGradient id="facadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64696e"/><stop offset="1" stop-color="#51565b"/></linearGradient>' +
   '<linearGradient id="asphalt" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2e3135"/><stop offset="1" stop-color="#5d6267"/></linearGradient>' +
   '<linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a2c"/><stop offset="1" stop-color="#1e3a26"/></linearGradient>' +
   '<linearGradient id="mossbank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb83a"/><stop offset="0.4" stop-color="#4f8f26"/><stop offset="1" stop-color="#2c5a1a"/></linearGradient>' +
@@ -533,7 +508,7 @@ chain() +
     for (var i = 0; i < N; i++) {
       var o = i * 4, x = drops[o], y = drops[o + 1], v = drops[o + 2], len = drops[o + 3];
       var k = dt * calm(); y += v * k; x += v * k * WIND;
-      var ground = 520 + (v - 650) / 850 * 380; // far drops land on the pond, near ones on the gravel
+      var ground = 718 + (v - 650) / 850 * 182; // land on the pavement and road only, never on the facade
       if (y > ground) {
         // the bike covers canvas x 640..1150, y 660..896: a drop landing there is behind it
         if (!(x > 640 && x < 1150 && ground > 660 && ground < 896)) {
