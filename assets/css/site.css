@@ -609,17 +609,6 @@ body.project .next a:hover span, .project-overlay .next a:hover span { color: #e
   box-shadow: inset 0 -14px 0 -2px #45494e;
 }
 .scene-garage .handle { position: absolute; left: 50%; bottom: 16px; width: 34px; height: 6px; margin-left: -17px; border-radius: 3px; background: #3a3e43; }
-.scene-garage.open .shutter { animation: garage-open 1.9s cubic-bezier(.5, 0, .3, 1) forwards; }
-.scene-garage.closing .shutter { animation: garage-close 1.5s cubic-bezier(.45, 0, .7, 1) forwards; }
-.scene-garage:not(.open):not(.closing):hover .shutter { animation: garage-wobble 0.7s ease-in-out; }
-@keyframes garage-open {
-  0% { transform: translateY(0); } 10% { transform: translateY(5px); }
-  82% { transform: translateY(calc(-100% + 2px)); } 90% { transform: translateY(calc(-100% + 16px)); } 100% { transform: translateY(calc(-100% + 8px)); }
-}
-@keyframes garage-close {
-  0% { transform: translateY(calc(-100% + 8px)); } 84% { transform: translateY(0); } 92% { transform: translateY(-7px); } 100% { transform: translateY(0); }
-}
-@keyframes garage-wobble { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } 60% { transform: translateY(1px); } 80% { transform: translateY(-1px); } }
 .garage-spill { position: absolute; height: 46px; pointer-events: none; opacity: 0; transition: opacity 1.2s 0.4s;
   background: radial-gradient(50% 60% at 50% 0, rgba(255, 210, 150, 0.45), rgba(255, 210, 150, 0)); }
 .scene.garage-open .garage-spill { opacity: 1; }

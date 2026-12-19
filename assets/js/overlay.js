@@ -117,22 +117,38 @@
     items.forEach(function (a, k) { a.classList.toggle("is-selected", k === sel); });
   }
   items.forEach(function (a, k) {
-    a.addEventListener("mouseenter", function () { select(k); });
+    // pointermove, not mouseenter: the zoom back out slides the menu under a resting cursor,
+    // which fires mouseenter and would silently change the selection
+    a.addEventListener("pointermove", function () { if (sel !== k) select(k); });
     a.addEventListener("focus", function () { select(k); });
   });
   var DOWN = { ArrowDown: 1, s: 1, j: 1, l: 1 }, UP = { ArrowUp: 1, w: 1, k: 1, h: 1 }; // h/l work too, unadvertised
+  function typing(t) { // only real text entry keeps the keys for itself
+    return t && (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT" ||
+      (t.tagName === "INPUT" && !/^(range|checkbox|radio|button|submit|reset)$/i.test(t.type)));
+  }
   document.addEventListener("keydown", function (e) {
     if (!items.length || !overlay.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     var t = document.activeElement;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.isTrusted && typing(t)) return;
+    // a slider focused from the keyboard keeps its arrow keys
+    if (e.isTrusted && t && t.type === "range" && /^Arrow/.test(e.key)) return;
     if (DOWN[e.key]) { e.preventDefault(); select(sel + 1); }
     else if (UP[e.key]) { e.preventDefault(); select(sel - 1); }
     else if (e.key === "Enter") {
-      // a click on the on-screen Enter cap (synthetic event) always opens the selection; a physical
-      // Enter does too unless a real control (button, link, slider) has focus and should get it
-      var control = t && t !== document.body && items.indexOf(t) < 0 && t.matches && t.matches("a[href], button, input, select, textarea, [contenteditable]");
+      // the on-screen Enter cap (synthetic event) always opens the selection; a physical Enter does
+      // too unless a button or link other than the menu has keyboard focus and should get it
+      var control = t && t !== document.body && items.indexOf(t) < 0 && t.matches && t.matches("a[href], button");
       if (e.isTrusted && control) return;
       e.preventDefault(); items[sel].click();
     }
+  });
+  // Mouse use of the slider or the scene's buttons must not leave focus on them, or they would
+  // swallow the next key presses. Keyboard (Tab) focus is left alone.
+  document.addEventListener("pointerup", function () {
+    setTimeout(function () {
+      var t = document.activeElement;
+      if (t && t !== document.body && t.matches && t.matches(".rain-ctl input, [data-motion-toggle], .ui-links button")) t.blur();
+    }, 0);
   });
 })();

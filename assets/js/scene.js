@@ -105,15 +105,6 @@
       }
     });
     out += holds + tape;
-    // a climber on the overhang: arms up to a hold, feet smeared, chalk bag
-    var cx = A + 58, cy = 92;
-    out += '<g fill="#2b2522" stroke="#2b2522" stroke-linecap="round">' +
-      '<circle cx="' + cx + '" cy="' + (cy - 26) + '" r="7"/>' +
-      '<path d="M' + cx + " " + (cy - 18) + " L" + (cx + 2) + " " + (cy + 14) + '" stroke-width="11"/>' +
-      '<path d="M' + (cx - 2) + " " + (cy - 14) + " L" + (cx - 12) + " " + (cy - 40) + " M" + (cx + 4) + " " + (cy - 14) + " L" + (cx + 16) + " " + (cy - 38) + '" stroke-width="4.5" fill="none"/>' +
-      '<path d="M' + cx + " " + (cy + 14) + " L" + (cx - 16) + " " + (cy + 26) + " L" + (cx - 10) + " " + (cy + 44) + " M" + (cx + 4) + " " + (cy + 14) + " L" + (cx + 20) + " " + (cy + 30) + " L" + (cx + 14) + " " + (cy + 46) + '" stroke-width="5.5" fill="none"/>' +
-      '</g><rect x="' + (cx - 1) + '" y="' + (cy + 8) + '" width="7" height="8" rx="2" fill="#e4572e"/>' +
-      hold(cx - 12, cy - 44, 0, routes[0]) + hold(cx + 17, cy - 42, 2, routes[0]);
     // sign
     out += '<rect x="' + (W / 2 - 52) + '" y="6" width="104" height="22" rx="3" fill="#1f1b18"/>' +
            '<text x="' + (W / 2) + '" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="#f3c13a">BOULDER</text>';
@@ -599,12 +590,11 @@ chain() +
     var steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;
     for (var n = 0; n < steps; n++) {
       simT += h;
-      var acc = -K * Math.sin(th) - C * om + calm() * (0.03 * Math.sin(simT * 2.3) + 0.012 * Math.sin(simT * 0.9 + 1.3));
+      var acc = -K * Math.sin(th) - C * om; // hangs still unless it is dragged
       if (grab !== null) acc += 14 * (grab - th) - 3 * om;
-      else if (hovering) acc += -10 * om - 20 * th;
       om = clamp(om + acc * h, MAX_OM);
       th += om * h;
-      var lim = hovering && grab === null ? 0.05 : MAX_TH;
+      var lim = MAX_TH;
       if (th > lim) { th = lim; om = Math.min(om, 0); } else if (th < -lim) { th = -lim; om = Math.max(om, 0); }
     }
     lampEl.style.transform = "rotate(" + (-th * 57.2958).toFixed(2) + "deg)";
@@ -615,12 +605,6 @@ chain() +
     var p = toStage(e), t = performance.now();
     if (grab !== null) {
       grab = clamp(Math.atan2(p[0] - PIVOT.x, Math.max(40, p[1] - PIVOT.y)), MAX_TH);
-    } else if (lastP && running && !hovering) {
-      var lx = PIVOT.x + Math.sin(th) * (LAMP_LEN + 70), ly = PIVOT.y + Math.cos(th) * (LAMP_LEN + 70);
-      if (Math.abs(p[0] - lx) < 70 && Math.abs(p[1] - ly) < 90) {
-        var vx = (p[0] - lastP[0]) / Math.max(8, t - lastP[2]); // stage units per ms
-        om = clamp(om + clamp(vx, 3) * 0.12, MAX_OM);
-      }
     }
     lastP = [p[0], p[1], t];
   });
@@ -628,11 +612,9 @@ chain() +
   // A fixed (non-swinging) hit area around the lamp's rest position. While the cursor is over it
   // the lamp is held almost still (heavy damping, at most ~3 degrees), so it never slides out from
   // under the cursor and is easy to click.
-  var hit = document.createElement("div"), hovering = false;
+  var hit = document.createElement("div");
   hit.className = "lamp-hit";
   stage.appendChild(hit);
-  hit.addEventListener("pointerenter", function () { hovering = true; });
-  hit.addEventListener("pointerleave", function () { hovering = false; });
   hit.addEventListener("pointerdown", function (e) {
     downAt = [e.clientX, e.clientY];
     if (!running) return;
@@ -700,15 +682,29 @@ chain() +
 
   // ================= garage door =================
   var garageEl = host.querySelector(".scene-garage");
-  // open: a small tug down, roll up with easing, a bounce at the top. close: roll down, bump the floor.
+  // One state machine, one animation at a time: closed -> opening -> open -> closing -> closed.
+  // Clicks during a roll are ignored; the hover wobble only plays when closed and idle.
+  var shutterEl = garageEl.querySelector(".shutter"), gState = "closed", gAnim = null, TOPY = -(GARAGE.h - 8);
+  function roll(frames, ms, easing, next) {
+    if (gAnim) gAnim.cancel();
+    gAnim = shutterEl.animate(frames, { duration: ms, easing: easing, fill: "forwards" });
+    gAnim.onfinish = function () { shutterEl.style.transform = frames[frames.length - 1].transform; gAnim.cancel(); gAnim = null; gState = next; };
+  }
+  function at(px) { return { transform: "translateY(" + px + "px)" }; }
   garageEl.addEventListener("click", function () {
-    var open = !garageEl.classList.contains("open");
-    garageEl.classList.toggle("open", open);
-    garageEl.classList.toggle("closing", !open);
-    host.classList.toggle("garage-open", open);
+    if (gState === "closed" || gState === "wobble") {
+      gState = "opening"; host.classList.add("garage-open");
+      roll([at(0), Object.assign(at(5), { offset: 0.1 }), Object.assign(at(TOPY - 6), { offset: 0.84 }), Object.assign(at(TOPY + 6), { offset: 0.92 }), at(TOPY)],
+           1900, "ease-in-out", "open");
+    } else if (gState === "open") {
+      gState = "closing"; host.classList.remove("garage-open");
+      roll([at(TOPY), Object.assign(at(0), { offset: 0.86 }), Object.assign(at(-6), { offset: 0.93 }), at(0)], 1500, "ease-in", "closed");
+    }
   });
-  garageEl.querySelector(".shutter").addEventListener("animationend", function (e) {
-    if (e.animationName === "garage-close") garageEl.classList.remove("closing");
+  garageEl.addEventListener("pointerenter", function () {
+    if (gState !== "closed" || gAnim) return;
+    gState = "wobble";
+    roll([at(0), Object.assign(at(-4), { offset: 0.3 }), Object.assign(at(1), { offset: 0.6 }), Object.assign(at(-1), { offset: 0.8 }), at(0)], 650, "ease-in-out", "closed");
   });
 
   // ================= API for the project overlay =================
